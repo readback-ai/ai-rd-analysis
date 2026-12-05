@@ -27,11 +27,12 @@ import sys
 sys.path.insert(0, "src")
 from pipeline.figdata import Table, figure_main
 from pipeline.figstyle import PAIR_BLUE, PAIR_ORANGE, plt
-from pipeline.studies.productivity import ACTIVE_FLOOR, active_insider_deciles
+from pipeline.studies.productivity import (ACTIVE_FLOOR, END_QUARTER,
+                                           active_insider_deciles)
 
 DECILES = list(range(10, 100, 10))
-BASES = [("Q4-2025", "Q4-2025 → Q2-2026"),
-         ("Q1-2024", "Q1-2024 → Q2-2026")]
+BASES = [("Q4-2025", f"Q4-2025 → {END_QUARTER}"),
+         ("Q1-2024", f"Q1-2024 → {END_QUARTER}")]
 METRICS = [("submitted", "submitted kLOC / quarter"),
            ("merged", "merged kLOC / quarter"),
            ("prs", "submitted PRs / quarter")]

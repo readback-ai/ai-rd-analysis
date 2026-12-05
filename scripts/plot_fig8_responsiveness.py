@@ -9,7 +9,7 @@ in those PRs' commits — Horvitz-Thompson weighted over the PPS-by-LOC
 sample. Dark = AI-involved PRs, light = non-AI. Each panel omits points
 below n < 20 in ITS OWN sample (2026-07-25 review: the draws are
 independent, so the AI lane can begin in a different quarter per panel).
-Q2 partial (w8 windows open at the AS_OF).
+End quarter shaded while its w8 windows are open at the AS_OF.
 
 Data:   artifacts/data/responsiveness_by_ai.csv
 Output: artifacts/responsiveness_by_ai.png
@@ -20,7 +20,7 @@ import sys
 sys.path.insert(0, "src")
 from pipeline.figdata import Table, figure_main
 from pipeline.figstyle import (PAIR_BLUE, broken_pair, plt, quarter_series,
-                               shade_q2_partial)
+                               shade_end_partial)
 from pipeline.studies.review_action import PERIODS, lane_rows
 
 SLICES = [("CLEAN+AI", PAIR_BLUE[0], "AI-involved PRs"),
@@ -65,7 +65,7 @@ def render(t: Table):
         axl, axr = broken_pair(sf, title)
         for lane, color, label in SLICES:
             quarter_series(axl, axr, t.values(kind, lane), color, label)
-        shade_q2_partial(axr)
+        shade_end_partial(axr)
         axl.set_ylim(0, 100)
         axl.set_ylabel(title)
         axr.legend(fontsize=8, loc="lower left")

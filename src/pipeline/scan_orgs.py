@@ -51,6 +51,31 @@ QUARTER_RANGES = {
     "Q2-2026": "2026-04-01..2026-06-30",   # full quarter (review gap P2.9)
     "Q3-2026": "2026-07-01..2026-09-30",
 }
+
+# Quarters the monthly runbook (METHODS §1c) collected month by month. Their
+# census cells are month-shaped, so collectors request the months: a quarter
+# token looks for a quarter-shaped cell, finds none, and re-pulls the quarter.
+MONTH_COLLECTED = ("Q3-2026",)
+
+
+def quarter_months(q: str) -> list[str]:
+    """'Q3-2026' -> ['2026-07', '2026-08', '2026-09']."""
+    start, end = QUARTER_RANGES[q].split("..")
+    y, m = int(start[:4]), int(start[5:7])
+    out = []
+    while f"{y}-{m:02d}" <= end[:7]:
+        out.append(f"{y}-{m:02d}")
+        y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+    return out
+
+
+def collection_tokens(quarters) -> list[str]:
+    """Period tokens that collect `quarters` in the shape their cells
+    were collected in."""
+    out: list[str] = []
+    for q in quarters:
+        out += quarter_months(q) if q in MONTH_COLLECTED else [q]
+    return out
 SEARCH_PACE_S = 2.0                         # 30 req/min search budget
 
 

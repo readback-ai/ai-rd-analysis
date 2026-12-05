@@ -5,7 +5,7 @@ their FIRST observed AI-marker month t0 (first censused month with an
 AI-involved PR they authored, no earlier observed AI activity including the
 2024 baseline months). MERGED kLOC/author/month (w8 rule: LOC of PRs created
 in the month that merged within 8 weeks) is then read in EVENT TIME (months
-relative to t0) over the continuous observation window (2025-10..2026-06).
+relative to t0) over the continuous observation window (2025-10..2026-09).
 
 Identification logic: if volume JUMPS at t0 rather than trending up before
 it, trend-selection (heavier contributors were on steeper trajectories
@@ -37,7 +37,7 @@ from pipeline import detect
 from pipeline.frame import study_frame
 
 WINDOW = ["2025-10", "2025-11", "2025-12", "2026-01", "2026-02", "2026-03",
-          "2026-04", "2026-05", "2026-06"]
+          "2026-04", "2026-05", "2026-06", "2026-07", "2026-08", "2026-09"]
 BASELINE = ["2024-01", "2024-02", "2024-03"]
 
 
@@ -141,7 +141,7 @@ def main() -> None:
                   "every offset in [-2..+2] w8-mature)")
 
     print("\n=== outcome B: SUBMITTED kLOC (all PRs created in the month; "
-          "no censoring, full window through 2026-06) ===")
+          "no censoring, full window through 2026-09) ===")
     last = len(WINDOW) - 1
     table(events, "ALL alignable adopters (unbalanced event panel)",
           field=3, max_idx=last)

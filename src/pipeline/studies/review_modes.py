@@ -26,7 +26,10 @@ import re
 
 from pipeline.analyze import group_by_period, load_cells
 from pipeline.detect import MARKERS, ToolSpec
+from pipeline.frame import PERIODS
 from pipeline.scan_orgs import QUARTER_RANGES
+
+DEFAULT_PERIODS = PERIODS[1:]   # the adoption-era quarters
 
 FIXWORDS = ("fix", "clean", "tweak", "address", "correct", "adjust",
             "polish", "revert", "typo", "review")
@@ -130,8 +133,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", choices=["interleaving", "residue"],
                     default="interleaving")
-    ap.add_argument("--periods", nargs="+",
-                    default=["Q4-2025", "Q1-2026", "Q2-2026"])
+    ap.add_argument("--periods", nargs="+", default=DEFAULT_PERIODS)
     a = ap.parse_args()
     (mode1_interleaving if a.mode == "interleaving" else session_residue)(a.periods)
 

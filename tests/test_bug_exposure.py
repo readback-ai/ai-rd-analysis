@@ -344,7 +344,7 @@ def test_dated_freeze_stamps_grouping_inputs(monkeypatch):
     the low/high-AI halves are read from the same artifact as the rates."""
     frozen = {}
     monkeypatch.setattr(churn, "bug_date_cells", lambda *_a, **_k: [
-        {"repo": "o/r", "per": "Q2-2026", "rng": "r"}])
+        {"repo": "o/r", "per": "Q3-2026", "rng": "r"}])
     monkeypatch.setattr(churn, "_load_jsonl", lambda _p: [])
     monkeypatch.setattr(churn, "bugs_fingerprint", lambda *_a: "fp")
     monkeypatch.setattr(churn, "_freeze",
@@ -352,7 +352,7 @@ def test_dated_freeze_stamps_grouping_inputs(monkeypatch):
                             {r["repo"]: r for r in recs}))
     monkeypatch.setattr(churn, "search_issue_days", lambda *_a: [])
     monkeypatch.setattr(churn.time, "sleep", lambda _s: None)
-    created = {"Q2-2026": [("o/r", 1, True, 10, 0),
+    created = {"Q3-2026": [("o/r", 1, True, 10, 0),
                            ("o/r", 2, False, 10, 0)]}
     churn.pull_bug_dates({}, created, None)
     assert frozen["o/r"]["q2"] == [1, 2]

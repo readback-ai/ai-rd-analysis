@@ -23,8 +23,11 @@ import json
 import time
 from pathlib import Path
 
+from pipeline.analyze import CENSUSED_QUARTERS
 from pipeline.ghx import graphql_nodes
 from pipeline.scan_orgs import QUARTER_RANGES
+
+DEFAULT_PERIODS = CENSUSED_QUARTERS[1:]   # the adoption-era quarters
 
 # Superset of census PR fields + the fields only targeted pulls have.
 PR_FIELDS = """
@@ -180,8 +183,7 @@ def main() -> None:
     ap.add_argument("--prefix", required=True, help="e.g. codex/")
     ap.add_argument("--scan", default="data/derived/branch_scan.tsv")
     ap.add_argument("--out-dir", required=True)
-    ap.add_argument("--periods", nargs="+",
-                    default=["Q4-2025", "Q1-2026", "Q2-2026"])
+    ap.add_argument("--periods", nargs="+", default=DEFAULT_PERIODS)
     a = ap.parse_args()
     from pipeline.org_set import scoped_repos
     sample_branch_prs(a.prefix, Path(a.scan), Path(a.out_dir), a.periods,

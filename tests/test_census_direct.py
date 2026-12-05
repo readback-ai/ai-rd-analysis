@@ -193,16 +193,20 @@ def test_census_repo_direct_buckets_into_quarter_cells(monkeypatch):
     """One verified history -> one cell per study quarter, keyed by the
     full quarter range so coverage sees gap-free coverage. Quarters with
     no PRs get a VERIFIED empty cell; PRs outside the study quarters are
-    dropped."""
+    dropped. Q3-2026 is month-collected, so it gets month cells."""
     hist = [_pr(1, "2024-02-01T00:00:00Z"),
             _pr(2, "2026-05-01T00:00:00Z"),
             _pr(3, "2026-06-01T00:00:00Z"),
+            _pr(4, "2026-08-15T00:00:00Z"),
             _pr(9, "2025-02-01T00:00:00Z")]      # outside study quarters
     monkeypatch.setattr(census_direct, "pull_repo_prs",
                         lambda repo: hist)
     written = census_direct.census_repo_direct("o/r")
     assert written == {"Q1-2024": 1, "Q4-2025": 0,
-                       "Q1-2026": 0, "Q2-2026": 2}
+                       "Q1-2026": 0, "Q2-2026": 2,
+                       "2026-07": 0, "2026-08": 1, "2026-09": 0}
+    assert not ghx.cell_path("census-v2", "o/r",
+                             "2026-07-01..2026-09-30").exists()
     cell = ghx.cell_path("census-v2", "o/r", "2026-04-01..2026-06-30")
     assert [p["number"] for p in json.loads(cell.read_text())] == [2, 3]
     empty = ghx.cell_path("census-v2", "o/r", "2026-01-01..2026-03-31")

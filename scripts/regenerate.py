@@ -86,35 +86,17 @@ def inaccessible() -> set[str]:
     return set(p.read_text().split()) if p.exists() else set()
 
 
-# Quarters the monthly runbook (METHODS §1c) collected month by month. Their
-# cells are month-shaped, so collection requests the months: a quarter token
-# looks for a quarter-shaped cell, finds none, and re-pulls the quarter.
-MONTH_COLLECTED = ("Q3-2026",)
-
 # Population evidence (METHODS §1 R4) is windowed to PR creation on or
 # before this date. Quarters added to the activity frame after it extend
 # the series; they do not change who is in the population.
 POPULATION_CUTOFF = "2026-06-30"
 
 
-def _months(rng: str) -> list[str]:
-    start, end = rng.split("..")
-    y, m = int(start[:4]), int(start[5:7])
-    out = []
-    while f"{y}-{m:02d}" <= end[:7]:
-        out.append(f"{y}-{m:02d}")
-        y, m = (y + 1, 1) if m == 12 else (y, m + 1)
-    return out
-
-
 def collection_periods() -> list[str]:
     """Period tokens covering every censused quarter, as collected."""
     from pipeline.analyze import CENSUSED_QUARTERS
-    from pipeline.scan_orgs import QUARTER_RANGES
-    out: list[str] = []
-    for q in CENSUSED_QUARTERS:
-        out += _months(QUARTER_RANGES[q]) if q in MONTH_COLLECTED else [q]
-    return out
+    from pipeline.scan_orgs import collection_tokens
+    return collection_tokens(CENSUSED_QUARTERS)
 
 
 def stage_c(repos_file: Path) -> None:

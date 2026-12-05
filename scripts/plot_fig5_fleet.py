@@ -1,7 +1,7 @@
 """Fleet operators vs non-adopters, total productivity over the period.
 
 Two QUARTERLY calendar-time panels (broken x-axis: Q1-2024 | Q4-2025..
-Q2-2026): fleet operators with all six metrics (submitted/merged x
+Q3-2026): fleet operators with all six metrics (submitted/merged x
 total/non-AI/AI-involved), non-adopters with totals only (their AI
 series are identically zero by construction). kLOC per quarter-active
 cohort member per quarter — quarters, not months: the monthly points
@@ -16,10 +16,11 @@ import sys
 sys.path.insert(0, "src")
 from pipeline.figdata import Table, figure_main
 from pipeline.figstyle import (LOC_SERIES, broken_pair, plt, quarter_series,
-                               shade_q2_partial)
+                               shade_end_partial)
+from pipeline.frame import PERIODS
 from pipeline.studies.productivity import adoption_quarterly
 
-QUARTERS = ["Q1-2024", "Q4-2025", "Q1-2026", "Q2-2026"]
+QUARTERS = list(PERIODS)
 TOTALS = [LOC_SERIES[0], LOC_SERIES[3]]
 STYLE = {key: (color, ls, label) for key, color, ls, label in LOC_SERIES}
 
@@ -58,7 +59,7 @@ def render(t: Table, ylabel: str = "kLOC / contributor / quarter",
             color, ls, label = STYLE[key]
             vals = [p["value"] for p in t.points(coh, key)]
             quarter_series(axl, axr, vals, color, ls=ls, label=label)
-        shade_q2_partial(axr)            # no-op once Q2 is finalized
+        shade_end_partial(axr)           # no-op once the end quarter finalizes
         axl.set_ylim(bottom=0)
         axl.set_ylabel(ylabel)
         axr.legend(fontsize=7, title=legend_title,

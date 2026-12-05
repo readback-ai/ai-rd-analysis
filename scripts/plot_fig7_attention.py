@@ -19,7 +19,7 @@ from pipeline.analyze import month_window
 from pipeline.figdata import Table, figure_main
 from pipeline.figstyle import (BASELINE, PAIR_BLUE, PAIR_ORANGE, broken_pair,
                                cell, month_series, plt, quarter_series,
-                               shade_provisional, shade_q2_partial,
+                               shade_provisional, shade_end_partial,
                                window_of)
 from pipeline.studies.attention import PERIODS, attention_by_ai
 
@@ -50,7 +50,7 @@ def render(t: Table):
         axl, axr = broken_pair(sf, title)
         for sl, color, label in SLICES:
             quarter_series(axl, axr, t.values(key, sl), color, label)
-        shade_q2_partial(axr)
+        shade_end_partial(axr)
         axl.set_ylim(bottom=0)
         axl.set_ylabel(title)
         axr.legend(fontsize=8, loc="lower left")

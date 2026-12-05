@@ -4,9 +4,10 @@ that were previously copied across the 11 scripts/plot_*.py files
 
 Vocabulary (CONTEXT.md): the study window is the broken x-axis — the
 Q1-2024 detector-validity baseline sits ~7 quarters before the continuous
-Q4-2025..Q2-2026 window, so every time-series figure is a left/right
-panel pair joined by axis-break marks. Q2-2026 outcome metrics are
-w8-provisional at the current AS_OF, marked by the standard shaded band.
+Q4-2025..Q3-2026 window, so every time-series figure is a left/right
+panel pair joined by axis-break marks. The end quarter's outcome metrics
+are w8-provisional until its windows close under the AS_OF, marked by the
+standard shaded band.
 
 Importing this module selects the Agg backend; scripts use its `plt`.
 """
@@ -17,16 +18,20 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
+from pipeline.analyze import CENSUSED_QUARTERS  # noqa: E402
+
 # SVG element ids are salted per process unless the salt is pinned; with
 # the timestamp suppressed in save(), that makes an SVG re-render of an
 # unchanged figure byte-identical.
 matplotlib.rcParams["svg.hashsalt"] = "ai-rd-analysis"
 
 # monthly-figure x domains (fig5, A1): the Q1-2024 baseline months and the
-# continuous Oct-2025..Jun-2026 window
+# continuous Oct-2025..Sep-2026 window
 BASELINE = ["2024-01", "2024-02", "2024-03"]
 WINDOW = ["2025-10", "2025-11", "2025-12", "2026-01", "2026-02", "2026-03",
-          "2026-04", "2026-05", "2026-06"]
+          "2026-04", "2026-05", "2026-06", "2026-07", "2026-08", "2026-09"]
+# the quarter panel's right-hand quarters (the frame minus its baseline)
+WINDOW_QUARTERS = CENSUSED_QUARTERS[1:]
 
 # dark/light hue pairs for two-slice contrasts (dark = the highlighted
 # slice: core / AI-involved / fleet)
@@ -84,7 +89,7 @@ def broken_pair(subfig, title, span="quarter", window=None,
     the right (fig6/7/8).
     span="month": BASELINE months on the left; on the right the `window`
     month list (default WINDOW; the fig3 companion passes only its
-    w8-final months) with labeled ticks at months [0, 3, 6, last] (fig3
+    w8-final months) with labeled ticks at each quarter start and the last month (fig3
     companion, fig5, A1). month_marks=True labels EVERY plotted month
     on both panels instead (replacing the sparse tick set and the Q1-24
     baseline label)."""
@@ -94,8 +99,9 @@ def broken_pair(subfig, title, span="quarter", window=None,
     if span == "quarter":
         axl.set_xlim(-0.5, 0.5)
         axl.set_xticks([0], ["Q1-24"])
-        axr.set_xlim(-0.4, 2.4)
-        axr.set_xticks([0, 1, 2], ["Q4-25", "Q1-26", "Q2-26"])
+        axr.set_xlim(-0.4, len(WINDOW_QUARTERS) - 0.6)
+        axr.set_xticks(range(len(WINDOW_QUARTERS)),
+                       [q[:3] + q[-2:] for q in WINDOW_QUARTERS])
     elif span == "month":
         window = WINDOW if window is None else list(window)
         axl.set_xlim(-0.5, len(BASELINE) - 0.5)
@@ -107,8 +113,8 @@ def broken_pair(subfig, title, span="quarter", window=None,
                            [m[2:7] for m in window], fontsize=8)
         else:
             axl.set_xticks([1], ["Q1-24"])
-            ticks = sorted({t for t in (0, 3, 6)
-                            if t < len(window)} | {len(window) - 1})
+            ticks = sorted(set(range(0, len(window), 3))
+                           | {len(window) - 1})
             axr.set_xticks(ticks, [window[i][2:7] for i in ticks],
                            fontsize=8)
     else:
@@ -130,8 +136,8 @@ def broken_axes(ylabel: str):
         gridspec_kw={"width_ratios": [1, 4], "wspace": 0.06})
     axl.set_xlim(-0.5, 0.5)
     axl.set_xticks([0], ["Q1-2024"])
-    axr.set_xlim(-0.4, 2.4)
-    axr.set_xticks([0, 1, 2], ["Q4-2025", "Q1-2026", "Q2-2026"])
+    axr.set_xlim(-0.4, len(WINDOW_QUARTERS) - 0.6)
+    axr.set_xticks(range(len(WINDOW_QUARTERS)), WINDOW_QUARTERS)
     axl.spines.right.set_visible(False)
     axr.spines.left.set_visible(False)
     axr.tick_params(left=False)
@@ -141,10 +147,11 @@ def broken_axes(ylabel: str):
 
 
 def quarter_series(axl, axr, y, color, label=None, ms=(4, 3), **kw):
-    """Plot a 4-period series across a quarter broken_pair: the Q1-2024
-    point on the left panel (unlabeled), Q4-25..Q2-26 on the right."""
+    """Plot a frame-length series across a quarter broken_pair: the
+    Q1-2024 point on the left panel (unlabeled), the window quarters on
+    the right."""
     axl.plot([0], y[:1], marker="o", ms=ms[0], color=color, **kw)
-    axr.plot([0, 1, 2], y[1:], marker="o", ms=ms[1], color=color,
+    axr.plot(range(len(y) - 1), y[1:], marker="o", ms=ms[1], color=color,
              label=label, **kw)
 
 
@@ -167,23 +174,25 @@ def shade_span(ax, lo, hi, label=None):
                       label=label)
 
 
-def shade_q2_partial(axr, label="Q2 partial (w8 windows open)"):
-    """Q2-2026 band on a quarter broken_pair right panel — the former
-    magic axvspan(1.6, 2.4) copied into 11 call sites.
+def shade_end_partial(axr, label=None):
+    """End-quarter band on a quarter broken_pair right panel: the last
+    quarter's slot, whose w8 windows close last.
 
-    Returns None once Q2's windows have closed under the data stamp: a
-    finalized quarter must stop being shaded and labelled provisional
-    without editing every figure."""
+    Returns None once the end quarter's windows have closed under the data
+    stamp: a finalized quarter must stop being shaded and labelled
+    provisional without editing every figure."""
     from pipeline import detect
     if detect.w8_closed(detect.CUTOFF):
         return None
-    return shade_span(axr, 1.6, 2.4, label)
+    last = len(WINDOW_QUARTERS) - 1
+    label = label or f"{WINDOW_QUARTERS[-1][:2]} partial (w8 windows open)"
+    return shade_span(axr, last - 0.4, last + 0.4, label)
 
 
 def shade_provisional(axr, window,
                       label="w8 windows open (merged provisional)"):
     """Band over the trailing `window` months whose w8 windows are still
-    open at the AS_OF — the monthly analogue of shade_q2_partial.
+    open at the AS_OF — the monthly analogue of shade_end_partial.
     Provisional months are a suffix of the window (maturity is monotone
     in time), so one span covers them.
 

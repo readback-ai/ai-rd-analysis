@@ -10,18 +10,18 @@ ever-AI, never-AI — any AI-involved PR in the window):
 
   productive — insider_medians_productive: panel members with >=5
                submitted PRs in every study quarter and a mean of >=10
-               per quarter over all four (membership decided once, the
+               per quarter over all five (membership decided once, the
                baseline weighted like any other quarter, so nobody near
                the floor pops in and out and window ramp-ups are not
                selected for) — the headline population
   active     — insider_medians_active: period-active insiders (>=1 PR in
                the quarter; the only population whose membership changes)
-  panel      — insider_medians_panel: insiders active in all four study
+  panel      — insider_medians_panel: insiders active in all five study
                quarters (same people throughout; survivor-selected)
 
 Bands are seeded percentile bootstraps of the median over persons; n per
 quarter is in the CSV (n_<slice> series) and the legend quotes the
-Q1-2024 -> Q2-2026 membership. Broken x-axis: Q1-2024 | Q4-2025..Q2-2026.
+Q1-2024 -> Q3-2026 membership. Broken x-axis: Q1-2024 | Q4-2025..Q3-2026.
 
 Growth twins (insider_medians_growth_<population>): every series divided
 by its own Q1-2024 median, so each slice starts at 1.0 and the panels
@@ -52,7 +52,7 @@ STEMS = {"any": "active", "productive": "productive", "panel": "panel"}
 POP_TITLES = {
     "any": "period-active insiders (≥1 PR in the quarter)",
     "productive": "productive panel (≥5 PRs every quarter, mean ≥10)",
-    "panel": "balanced panel (≥1 PR in all four quarters)",
+    "panel": "balanced panel (≥1 PR in all five quarters)",
 }
 _ROWS: dict = {}
 
@@ -105,7 +105,7 @@ def _series(axl, axr, pts, label, color):
     hi = [p["hi"] for p in pts]
     axl.errorbar([0], m[:1], yerr=[[m[0] - lo[0]], [hi[0] - m[0]]],
                  marker="o", ms=4, capsize=3, color=color)
-    x = [0, 1, 2]
+    x = range(len(m) - 1)
     axr.plot(x, m[1:], marker="o", ms=3, label=label, color=color)
     axr.fill_between(x, lo[1:], hi[1:], alpha=0.15, color=color)
 

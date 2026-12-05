@@ -21,9 +21,8 @@ import random
 from pipeline.analyze import group_by_period, load_cells
 from pipeline.detect import MARKERS, classify_pr
 from pipeline.pull_prs import batch_pull
+from pipeline.frame import PERIODS
 from pipeline.scan_orgs import QUARTER_RANGES
-
-PERIODS = ["Q1-2024", "Q4-2025", "Q1-2026", "Q2-2026"]
 
 
 def sample_merged_human(per_period: int, seed: int) -> dict[str, list[tuple[str, dict]]]:

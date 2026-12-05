@@ -15,7 +15,7 @@ from its own table.
 --monthly additionally renders the monthly variant of each figure
 (distinct *_monthly stems; the quarterly-only figures are declared in
 MONTHLY_SKIPS). --through YYYY-MM extends the monthly window past its
-default frozen end (2026-06) to a censused registry month, implies
+default frozen end (2026-09) to a censused registry month, implies
 --monthly, and re-windows the monthly-axis figures of the default set
 (adoption_cohorts family, Figure 3 companion) to match.
 
@@ -147,7 +147,7 @@ def main(argv=None) -> None:
                     help="also render the monthly variant of each figure")
     ap.add_argument("--through", metavar="YYYY-MM",
                     help="extend the monthly window to this censused "
-                         "month (default: the frozen 2026-06 end); "
+                         "month (default: the frozen 2026-09 end); "
                          "implies --monthly")
     a = ap.parse_args(argv)
     formats = a.format.split(",")

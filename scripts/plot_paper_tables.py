@@ -1,7 +1,7 @@
 """Render paper figures 2 & 3 as line graphs with a broken x-axis.
 
 Q1-2024 (the detector-validity baseline) sits ~7 quarters before the
-continuous Q4-2025..Q2-2026 window, so each figure uses two panels sharing
+continuous Q4-2025..Q3-2026 window, so each figure uses two panels sharing
 the y-axis — a narrow left panel for Q1-2024 and a right panel for the
 window — joined with standard axis-break marks. Shaded bands are the
 bootstrap 95% CIs from pipeline.studies.paper_tables (CW, seeded).
@@ -17,8 +17,9 @@ import sys
 sys.path.insert(0, "src")
 from pipeline.analyze import month_window
 from pipeline.figdata import Table, figure_main
+from pipeline.frame import PERIODS
 from pipeline.figstyle import (BASELINE, broken_axes, broken_axes_month,
-                               shade_provisional, shade_q2_partial,
+                               shade_provisional, shade_end_partial,
                                window_of)
 from pipeline.studies.paper_tables import core_rows, usage_rows
 
@@ -34,13 +35,13 @@ CORE = [("sub_kloc", "sub_mult", "submitted kLOC / insider contributor",
 
 
 def series(axl, axr, pts, label, color):
-    """pts: 4 (mean, lo, hi) point dicts ordered Q1-2024, Q4-2025..Q2-2026."""
+    """pts: one (value, lo, hi) point dict per frame quarter, Q1-2024 first."""
     m = [p["value"] for p in pts]
     lo = [p["lo"] for p in pts]
     hi = [p["hi"] for p in pts]
     axl.errorbar([0], m[:1], yerr=[[m[0] - lo[0]], [hi[0] - m[0]]],
                  marker="o", capsize=3, color=color)
-    x = [0, 1, 2]
+    x = range(len(m) - 1)
     axr.plot(x, m[1:], marker="o", label=label, color=color)
     axr.fill_between(x, lo[1:], hi[1:], alpha=0.15, color=color)
 
@@ -108,8 +109,9 @@ def render_core(t: Table):
                         (x, t.points("core_loc", key)[i]["value"]),
                         textcoords="offset points", xytext=offset,
                         fontsize=8, color=color)
-    # Q2-2026 merged is w8-provisional (May/June windows open at AS_OF)
-    shade_q2_partial(axr, label="Q2 merged provisional (w8 windows open)")
+    # end-quarter merged is w8-provisional while its windows are open
+    shade_end_partial(axr, label=f"{PERIODS[-1][:2]} merged provisional "
+                                 f"(w8 windows open)")
     axr.legend(fontsize=8, loc="upper left")
     axl.set_ylim(bottom=0)
     return fig

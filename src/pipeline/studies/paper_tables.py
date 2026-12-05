@@ -13,8 +13,9 @@ baseline, 0% by construction.
 Figure 3 (Merged LOC per core contributor): per quarter, CW mean of per-repo
 merged (w8) kLOC per CORE (insider) PR author, bootstrap 95% CI, and the
 multiple over the Q1-2024 baseline. Repos need >=2 insider authors in the
-quarter (same rule as productivity --cut core). Q2-2026 is deflated by w8
-right-censoring of May/June PRs (conservative for the growth multiple).
+quarter (same rule as productivity --cut core). The end quarter is deflated
+by w8 right-censoring of its last two months' PRs until their windows close
+(conservative for the growth multiple).
 
 Aggregation follows the frozen conventions (METHODS §1d): repo floor >=5
 PRs/quarter (merged-conditioned columns additionally >=5 merged PRs),
@@ -187,12 +188,14 @@ def usage() -> None:
 
 
 def core_caption() -> str:
-    """Figure 3's method line. The Q2 caveat is DERIVED from the data
-    stamp, so regenerating after the finalization re-pull drops it."""
+    """Figure 3's method line. The end-quarter caveat is DERIVED from the
+    data stamp, so regenerating after the finalization re-pull drops it."""
     from pipeline import detect
-    q2 = "" if detect.w8_closed(detect.CUTOFF) else " (Q2 provisional)"
+    from pipeline.frame import PERIODS
+    tag = "" if detect.w8_closed(detect.CUTOFF) \
+        else f" ({PERIODS[-1][:2]} provisional)"
     return (f"contributor-weighted repo means, bootstrap 95% CI; merged = "
-            f"w8 rule{q2}; core = insider PR authors; repos with "
+            f"w8 rule{tag}; core = insider PR authors; repos with "
             f">=2 insider authors")
 
 

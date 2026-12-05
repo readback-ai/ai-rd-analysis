@@ -107,10 +107,10 @@ def censused_months(quarters: dict[str, str]) -> set[str]:
 
 
 # the monthly figures' continuous right-panel domain: it starts with the
-# frozen Q4-2025..Q2-2026 window and extends month by month as the
+# frozen Q4-2025..Q3-2026 window and extends month by month as the
 # incremental registry grows (figstyle.WINDOW is the frozen default)
 FIGURE_WINDOW_START = "2025-10"
-FIGURE_WINDOW_END = "2026-06"
+FIGURE_WINDOW_END = "2026-09"
 
 
 def month_window(through: str | None = None) -> list[str]:

@@ -37,6 +37,11 @@ def stub_run(tmp_path, monkeypatch):
     monkeypatch.setattr(detect, "AS_OF", AS_OF_JUNE_FINAL)
     monkeypatch.setattr(monthly_update, "_utcnow",
                         lambda: datetime(2026, 8, 26, tzinfo=timezone.utc))
+    # these scenarios replay the June-2026 finalization, run while the
+    # frame still ended at Q2-2026
+    monkeypatch.setattr(monthly_update, "QUARTER_RANGES",
+                        {q: r for q, r in monthly_update.QUARTER_RANGES.items()
+                         if q != "Q3-2026"})
     calls = []
     monkeypatch.setattr(monthly_update, "run",
                         lambda mod, *args: calls.append((mod, args)))
@@ -183,3 +188,22 @@ def test_a_stamp_at_the_run_instant_is_accepted(monkeypatch):
     monkeypatch.setattr(detect, "AS_OF", AS_OF_JUNE_FINAL)
     at_instant = datetime(2026, 8, 26, 0, 0, tzinfo=timezone.utc)
     monthly_update.check_finalizable("2026-06", now=at_instant)
+
+
+def test_months_inside_the_frame_are_not_registered(tmp_path, monkeypatch):
+    """Q3-2026 is a frame quarter: its months are read through the
+    quarter, so an update that re-collects them leaves them out of the
+    incremental registry; months past the frame are registered."""
+    drv = tmp_path / "derived"
+    drv.mkdir()
+    (drv / "population_repos.txt").write_text("o/r\n")
+    monkeypatch.setattr(monthly_update, "DRV", drv)
+    monkeypatch.setattr(monthly_update, "INCREMENTAL_REGISTRY",
+                        drv / "incremental_months.txt")
+    monkeypatch.setattr(detect, "AS_OF", "2026-12-05T00:00:00Z")
+    monkeypatch.setattr(monthly_update, "_utcnow",
+                        lambda: datetime(2026, 12, 5, 1, tzinfo=timezone.utc))
+    monkeypatch.setattr(monthly_update, "run", lambda *a: None)
+    monthly_update.main(["2026-10"])
+    reg = monthly_update.INCREMENTAL_REGISTRY.read_text().split()
+    assert reg == ["2026-10"]

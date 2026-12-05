@@ -32,7 +32,14 @@ from pathlib import Path
 
 from pipeline.census import PAGE_SIZE, STAGE
 from pipeline.ghx import cell_path, graphql_nodes, read_cell, search_error
-from pipeline.scan_orgs import QUARTER_RANGES, resolve_period
+from pipeline.scan_orgs import QUARTER_RANGES, collection_tokens, resolve_period
+
+
+def direct_periods() -> list[str]:
+    """Study periods the direct route writes cells for, in the shape the
+    search census collected them (month-collected quarters as months)."""
+    return collection_tokens([p for p in QUARTER_RANGES if p != "Q3-2025"])
+
 
 MAX_PRS = 2_000        # the fallback is for SMALL unsearchable repos; a
                        # huge history must fail loudly, not page for hours
@@ -145,7 +152,7 @@ def census_repo_direct(repo: str,
     is replaced (a failed search run can leave an empty cell behind, and
     preserving it would silently drop recovered PRs). A cell that already
     agrees is left untouched."""
-    periods = [p for p in QUARTER_RANGES if p != "Q3-2025"]
+    periods = direct_periods()
     for p in extra_periods or []:
         if p not in periods:
             periods.append(p)

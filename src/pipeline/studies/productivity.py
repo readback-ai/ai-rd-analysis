@@ -10,7 +10,7 @@ results.md; PR counts and LOC are OUTPUT VOLUME PROXIES, not value):
    NOTE the incumbent series is survivor-selected; use cut 3 for
    same-person claims.
 3. persistent: same person, same repo, active at both endpoints
-   (Q1-2024 and Q2-2026); their own then-vs-now output, split by whether
+   (Q1-2024 and END_QUARTER); their own then-vs-now output, split by whether
    they authored any AI-involved PR in 2026. Selection caveat: adopters
    were already ~2x heavier contributors in 2024 — the split is
    descriptive, not causal.
@@ -25,6 +25,18 @@ import statistics
 from collections import defaultdict
 
 from pipeline.frame import PERIODS, ai_contrast_eligible, study_frame
+from pipeline.scan_orgs import quarter_months
+
+# Month lists derived from the frame: the baseline quarter, the continuous
+# adoption-era window, and the endpoint quarter every then-vs-now cut uses.
+QUARTER_MONTHS = {q: quarter_months(q) for q in PERIODS}
+BASELINE_MONTHS = QUARTER_MONTHS[PERIODS[0]]
+WINDOW_MONTHS = [m for q in PERIODS[1:] for m in QUARTER_MONTHS[q]]
+END_QUARTER = PERIODS[-1]
+
+
+def month_to_quarter() -> dict[str, str]:
+    return {m: q for q, ms in QUARTER_MONTHS.items() for m in ms}
 # VOLUME ESTIMAND NOTE (documented provisional treatment, external review
 # P1): merged-LOC sums here count every w8 merge OBSERVED so far,
 # including merges of not-yet-mature PRs — immature PRs that will merge
@@ -74,13 +86,14 @@ def persistent() -> None:
     pa = per_author()
     pairs = []
     for (repo, per) in list(pa):
-        if per != "Q1-2024" or (repo, "Q2-2026") not in pa:
+        if per != "Q1-2024" or (repo, END_QUARTER) not in pa:
             continue
         for login, v24 in pa[(repo, "Q1-2024")].items():
-            v26 = pa[(repo, "Q2-2026")].get(login)
+            v26 = pa[(repo, END_QUARTER)].get(login)
             if v26:
                 pairs.append((v24, v26))
-    print(f"persistent same-repo authors (active Q1-2024 AND Q2-2026): {len(pairs)}")
+    print(f"persistent same-repo authors (active Q1-2024 AND {END_QUARTER}): "
+          f"{len(pairs)}")
     for label, idx in (("PRs/quarter", 0), ("merged/quarter", 1)):
         a24 = [p[0][idx] for p in pairs]
         a26 = [p[1][idx] for p in pairs]
@@ -273,9 +286,9 @@ def adoption_rows() -> dict:
     a top-5 author audit of the medium/Q2-2026 cell found 45% of cohort
     LOC from five agent-fleet accounts (thousands of merged PRs/quarter
     each, partly unmarked) — quote medians or trimmed means for
-    typical-contributor claims. Caveats: Q2-2026 merged LOC is
-    w8-deflated for May/June PRs
-    (hits late adopters hardest); late adopters' pre-Q2 rows are clean
+    typical-contributor claims. Caveats: the end quarter's merged LOC is
+    w8-deflated while its last two months' windows are open
+    (hits late adopters hardest); late adopters' pre-adoption rows are clean
     pre-adoption output; detection floors put undetected AI in nonAI.
 
     Returns {(period, cohort): {n, ai, nonai, total, lo, hi}}."""
@@ -319,13 +332,7 @@ def _author_months_and_cohorts(window: list[str] | None = None):
     SERIES only, never the cohort or fleet definitions — membership and
     first-AI-month assignment are frozen with the quarters, so extending
     a figure cannot reshuffle who counts as fleet/early/late."""
-    q_of = {}
-    for m in range(1, 4):
-        q_of[f"2024-{m:02d}"] = "Q1-2024"
-        q_of[f"2026-{m:02d}"] = "Q1-2026"
-        q_of[f"2026-{m + 3:02d}"] = "Q2-2026"
-    for m in (10, 11, 12):
-        q_of[f"2025-{m}"] = "Q4-2025"
+    q_of = month_to_quarter()
     # login -> month -> [ai_mrg_kloc, nonai_mrg_kloc, ai_prs, prs,
     #                     mrg_prs, submitted_kloc, ai_submitted_kloc]
     acc: dict = defaultdict(
@@ -392,10 +399,8 @@ def adoption_quarterly(stat: str = "mean") -> dict:
         (lambda xs: sum(xs) / len(xs))
     acc, cohort_of_login, _q_of, _fleet = _author_months_and_cohorts()
     zero = [0.0, 0.0, 0, 0, 0, 0.0, 0.0]
-    quarters = {"Q1-2024": BASELINE_MONTHS, "Q4-2025": WINDOW_MONTHS[:3],
-                "Q1-2026": WINDOW_MONTHS[3:6], "Q2-2026": WINDOW_MONTHS[6:9]}
     out = {}
-    for quarter, months in quarters.items():
+    for quarter, months in QUARTER_MONTHS.items():
         for coh, _d in ADOPTION_COHORTS:
             rows = []
             for login, coh_ in cohort_of_login.items():
@@ -461,11 +466,6 @@ def adoption_monthly(stat: str = "mean",
     return out
 
 
-BASELINE_MONTHS = ["2024-01", "2024-02", "2024-03"]
-WINDOW_MONTHS = ["2025-10", "2025-11", "2025-12", "2026-01", "2026-02",
-                 "2026-03", "2026-04", "2026-05", "2026-06"]
-
-
 def _extended_ranges() -> dict:
     """Period map covering the incremental-registry months (analyze
     owns it); a separate seam so tests can observe when it's used."""
@@ -486,14 +486,20 @@ def month_frame_kw(window: list[str] | None = None) -> dict:
     return kw
 
 
-def q2_provisionality_note() -> str:
-    """The Q2 w8-deflation caveat as a report caption prefix, empty once
-    Q2's windows have closed under the data stamp. Published captions are
-    derived, not hard-coded, so finalization clears them everywhere."""
+def end_quarter_provisionality_note() -> str:
+    """The end quarter's w8-deflation caveat as a report caption prefix,
+    empty once its windows have closed under the data stamp. Published
+    captions are derived, not hard-coded, so finalization clears them
+    everywhere. The last two months are the ones with open windows: a
+    quarter's first month closes ~8 weeks after it ends, about when the
+    quarter does."""
+    from datetime import date
     from pipeline import detect
     if detect.w8_closed(detect.CUTOFF):
         return ""
-    return "Q2-2026 w8-deflated for May/June PRs; "
+    late = "/".join(date(int(m[:4]), int(m[5:]), 1).strftime("%b")
+                    for m in QUARTER_MONTHS[END_QUARTER][1:])
+    return f"{END_QUARTER} w8-deflated for {late} PRs; "
 
 
 def month_w8_mature(mon: str) -> bool:
@@ -575,8 +581,8 @@ def adoption_event(max_off: int = 2, balanced: bool = True) -> dict:
     return out
 
 
-ACTIVITY_PERIODS = [("Q1-2024", "baseline"), ("Q4-2025", "window start"),
-                    ("Q2-2026", "window end")]
+ACTIVITY_PERIODS = [(PERIODS[0], "baseline"), (PERIODS[1], "window start"),
+                    (END_QUARTER, "window end")]
 
 
 def activity_deciles(balanced: bool = True) -> dict:
@@ -600,8 +606,7 @@ def activity_deciles(balanced: bool = True) -> dict:
     """
     acc, cohort_of_login, _q, fleet = _author_months_and_cohorts()
     zero = [0.0, 0.0, 0, 0, 0, 0.0, 0.0]
-    periods = {"Q1-2024": BASELINE_MONTHS, "Q4-2025": WINDOW_MONTHS[:3],
-               "Q2-2026": WINDOW_MONTHS[-3:]}
+    periods = {p: QUARTER_MONTHS[p] for p, _desc in ACTIVITY_PERIODS}
     # INSIDERS only, the Figure 3 "core author" population: the shared
     # builder already keys its cohort map on them, and outsiders are
     # drive-by by nature, which would swamp the low deciles.
@@ -643,7 +648,7 @@ ACTIVE_FLOOR = 10   # SUBMITTED PRs per quarter, in BOTH endpoint quarters
 def active_insider_deciles(pre: str = "Q4-2025") -> dict:
     """(group, metric, series) -> deciles p10..p90 over ACTIVE INSIDERS:
     insider authors with >= ACTIVE_FLOOR PRs in BOTH `pre` (Q4-2025 or
-    Q1-2024) and Q2-2026, fleet excluded.
+    Q1-2024) and END_QUARTER, fleet excluded.
 
     The floor is what makes "never used AI" a BEHAVIOURAL claim: these
     contributors had dozens of PRs in which a marker could have appeared
@@ -658,11 +663,8 @@ def active_insider_deciles(pre: str = "Q4-2025") -> dict:
         raise ValueError(f"unknown pre quarter: {pre!r}")
     acc, cohort_of_login, _q, fleet = _author_months_and_cohorts()
     zero = [0.0, 0.0, 0, 0, 0, 0.0, 0.0]
-    months_of = {"Q1-2024": BASELINE_MONTHS, "Q4-2025": WINDOW_MONTHS[:3],
-                 "Q2-2026": WINDOW_MONTHS[-3:]}
-
     def q_amount(who, quarter, metric):
-        rows = [acc[who].get(m) or zero for m in months_of[quarter]]
+        rows = [acc[who].get(m) or zero for m in QUARTER_MONTHS[quarter]]
         if metric == "prs":
             return float(sum(r[3] for r in rows))
         return sum(r[5] if metric == "submitted" else r[0] + r[1]
@@ -673,7 +675,7 @@ def active_insider_deciles(pre: str = "Q4-2025") -> dict:
             if any((acc[w].get(m) or zero)[2] > 0 for m in WINDOW_MONTHS)}
     panel = [w for w in insiders if w not in fleet
              and q_amount(w, pre, "prs") >= ACTIVE_FLOOR
-             and q_amount(w, "Q2-2026", "prs") >= ACTIVE_FLOOR]
+             and q_amount(w, END_QUARTER, "prs") >= ACTIVE_FLOOR]
 
     def deciles(xs):
         xs = sorted(xs)
@@ -687,7 +689,7 @@ def active_insider_deciles(pre: str = "Q4-2025") -> dict:
                            ("never_ai", [w for w in panel if w not in ever])):
         for metric in ("submitted", "merged", "prs"):
             a = [q_amount(w, pre, metric) for w in members]
-            b = [q_amount(w, "Q2-2026", metric) for w in members]
+            b = [q_amount(w, END_QUARTER, metric) for w in members]
             out[(group, metric, "pre")] = deciles(a)
             out[(group, metric, "post")] = deciles(b)
             ratios = [y / x for x, y in zip(a, b) if x > 0]
@@ -699,17 +701,15 @@ def active_insider_deciles(pre: str = "Q4-2025") -> dict:
     return out
 
 
-QUARTER_MONTHS = {"Q1-2024": BASELINE_MONTHS, "Q4-2025": WINDOW_MONTHS[:3],
-                  "Q1-2026": WINDOW_MONTHS[3:6], "Q2-2026": WINDOW_MONTHS[6:9]}
-
 PRODUCTIVE_MIN_QUARTER = 5   # submitted PRs in EVERY study quarter, and
-#                              a mean of >=ACTIVE_FLOOR over all four
+#                              a mean of >=ACTIVE_FLOOR over all of them
+_N_QUARTERS = ["zero", "one", "two", "three", "four", "five", "six"][len(PERIODS)]
 INSIDER_POPULATIONS = [
     ("any", "period-active insiders (>=1 PR in the quarter)"),
     ("productive",
      f"productive panel (>={PRODUCTIVE_MIN_QUARTER} submitted PRs in every "
-     f"quarter and a mean of >={ACTIVE_FLOOR}/quarter over all four)"),
-    ("panel", "balanced panel (>=1 PR in all four quarters)"),
+     f"quarter and a mean of >={ACTIVE_FLOOR}/quarter over all {_N_QUARTERS})"),
+    ("panel", f"balanced panel (>=1 PR in all {_N_QUARTERS} quarters)"),
 ]
 INSIDER_SLICES = [("all", "all"),
                   ("ever_ai", "ever used AI (detected)"),
@@ -799,7 +799,7 @@ def _insider_cells() -> dict[tuple, list[float]]:
                    never-AI a behavioural claim — dozens of PRs in which
                    a marker could have appeared, none did.
     Slices: all; ever_ai / never_ai by whether any AI-involved PR appeared
-    in the window (Q4-2025..Q2-2026 — the baseline has no detectable
+    in the window (Q4-2025..END_QUARTER — the baseline has no detectable
     channel), the split the decile studies use.
     Metrics: submitted kLOC (no censoring) and merged kLOC (w8 rule),
     pooled across every repo the person authors in.
@@ -899,8 +899,8 @@ def productivity_deciles(basis: str = "month") -> dict:
     AI" means never DETECTABLY, and detection is a floor, so that group
     certainly contains undetected use, which biases against finding a gap.
 
-    basis="month" compares the endpoint months (2025-10 vs 2026-06);
-    basis="quarter" averages Oct-Dec against Apr-Jun per contributor
+    basis="month" compares the endpoint months (2025-10 vs 2026-09);
+    basis="quarter" averages Oct-Dec against Jul-Sep per contributor
     first. Single months are dominated by volatility — the endpoint
     ratio spans p10 0.08x to p90 19.9x — so the quarterly basis is the
     one to read for trend.
@@ -1030,7 +1030,7 @@ def adoption() -> None:
           "bootstrap 95% CI on total)")
     for coh, desc in ADOPTION_COHORTS:
         print(f"  {coh}: {desc}")
-    print(f"{q2_provisionality_note()}undetected AI counts as nonAI "
+    print(f"{end_quarter_provisionality_note()}undetected AI counts as nonAI "
           f"(floors)")
     print(f"\n{'period':9}{'cohort':8}{'authors':>8}{'AI kLOC':>9}"
           f"{'nonAI kLOC':>11}{'total kLOC':>11}{'95% CI':>16}"
@@ -1071,7 +1071,7 @@ def review_mix(by: str = "role", exclude_fleet: bool = True,
     mature merged PRs (and of their capped LOC) in each approval channel
     (humanRev = reviewer!=author human review; botOnly = AI/CI bot review
     only; selfUnrev / otherUnrev = merged with no review at all).
-    Mature-gated like all outcome metrics: Q2-2026 reflects PRs created
+    Mature-gated like all outcome metrics: the end quarter reflects PRs created
     early enough to close their w8 window (finalizes with AS_OF
     re-pulls). Pooled shares (repo-size weighted by construction).
 

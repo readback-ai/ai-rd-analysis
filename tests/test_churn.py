@@ -296,26 +296,26 @@ def test_rank_groups_excludes_undefined_q2_shares():
 
 def test_stamp_denominators_freezes_created_frame_values():
     """Review round 4, P2: stamping embeds the creation-bucketed
-    denominator per cell and the Q2 AI numerator per repo, refreshed on
+    denominator per cell and the grouping-window AI numerator per repo, refreshed on
     every freeze (reused bug counts, re-stamped denominators)."""
     created = {p: [] for p in churn.PERIODS}
     created["Q1-2024"] = [("o/a", i, False, 1, 1) for i in range(7)]
-    created["Q2-2026"] = ([("o/a", i, True, 1, 1) for i in range(3)]
+    created["Q3-2026"] = ([("o/a", i, True, 1, 1) for i in range(3)]
                          + [("o/a", 10 + i, False, 1, 1) for i in range(2)])
     records = {
         ("o/a", "Q1-2024", "r"): {"repo": "o/a", "per": "Q1-2024",
                                   "rng": "r", "bugs": 1},
-        ("o/a", "Q2-2026", "r"): {"repo": "o/a", "per": "Q2-2026",
+        ("o/a", "Q3-2026", "r"): {"repo": "o/a", "per": "Q3-2026",
                                   "rng": "r", "bugs": 2,
                                   "merged": 999, "ai_num": 999},  # stale
     }
     churn._stamp_denominators(records, created)
     assert records[("o/a", "Q1-2024", "r")]["merged"] == 7
-    assert records[("o/a", "Q2-2026", "r")]["merged"] == 5
+    assert records[("o/a", "Q3-2026", "r")]["merged"] == 5
     # round 5: q2 group inputs stamped on EVERY row; legacy ai_num gone
     assert records[("o/a", "Q1-2024", "r")]["q2"] == [3, 5]
-    assert records[("o/a", "Q2-2026", "r")]["q2"] == [3, 5]
-    assert "ai_num" not in records[("o/a", "Q2-2026", "r")]
+    assert records[("o/a", "Q3-2026", "r")]["q2"] == [3, 5]
+    assert "ai_num" not in records[("o/a", "Q3-2026", "r")]
 
 
 def test_fingerprint_covers_ai_flags_and_both_pools():
@@ -360,7 +360,7 @@ def test_adoption_era_and_group_periods_by_granularity():
     assert churn.adoption_era(months) == months[2:]
     assert churn.group_periods(months) == ["2026-03", "2026-04", "2026-05"]
     assert churn.adoption_era(churn.PERIODS) == churn.ADOPTION_PERIODS
-    assert churn.group_periods(churn.PERIODS) == ["Q2-2026"]
+    assert churn.group_periods(churn.PERIODS) == ["Q3-2026"]
 
 
 def test_stamp_denominators_monthly_grouping_window():

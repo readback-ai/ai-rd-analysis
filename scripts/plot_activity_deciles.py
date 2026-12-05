@@ -16,7 +16,7 @@ Two rows, one per population:
                            across the window without a marker, which is
                            evidence of non-use.
 
-Columns are the three periods. Q1-2024 predates the tools entirely, so the
+Columns are the three periods (baseline, window start, window end). Q1-2024 predates the tools entirely, so the
 gap there is pure selection: what future adopters looked like two years
 before adopting.
 

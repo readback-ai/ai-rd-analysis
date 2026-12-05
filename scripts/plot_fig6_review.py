@@ -9,7 +9,7 @@ vs non-AI PRs. The AI variant adds FLEET-operator PRs as a third slice
 (dashed, in each channel's dark hue; the ai/nonai slices exclude fleet
 authors). The AI slice is absent at the Q1-2024 baseline by construction
 (no detectable channel existed). Merged outcomes are mature-gated.
-Broken x-axis: Q1-2024 | Q4-2025..Q2-2026.
+Broken x-axis: Q1-2024 | Q4-2025..Q3-2026.
 
 Data:    artifacts/data/review_mix.csv,
          artifacts/data/review_mix_by_ai.csv
@@ -24,7 +24,7 @@ from pipeline.analyze import month_window
 from pipeline.figdata import Table, figure_main
 from pipeline.figstyle import (BASELINE, broken_pair, cell, month_series,
                                paired_series6, plt, quarter_series,
-                               shade_provisional, shade_q2_partial,
+                               shade_provisional, shade_end_partial,
                                window_of)
 from pipeline.studies.productivity import PERIODS, review_mix
 
@@ -77,9 +77,9 @@ def render(t: Table, dark, light, fleet=False):
         for ch, sl, color, ls, label in series_for(dark, light, fleet):
             quarter_series(axl, axr, t.values(unit, f"{ch}_{sl}"),
                            color, label, ls=ls)
-        # Q2-2026 is PARTIAL: only PRs whose w8 window closed by the
-        # AS_OF are classified (early-quarter weighted until the re-pull)
-        shade_q2_partial(axr)
+        # the end quarter is PARTIAL until its w8 windows close: only PRs
+        # whose window closed by the AS_OF are classified
+        shade_end_partial(axr)
         axl.set_ylim(0, 100)
         axl.set_ylabel(ylabel)
     handles, labels = axr.get_legend_handles_labels()

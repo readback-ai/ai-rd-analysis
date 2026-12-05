@@ -10,12 +10,13 @@ scripts, so the migration is provably style-preserving.
 import pathlib
 
 import matplotlib
+import pytest
 
 from pipeline import figstyle
 from pipeline.figstyle import (BASELINE, LOC_SERIES, WINDOW, broken_axes,
                                broken_pair, cell, month_series,
                                paired_series6, quarter_series, save,
-                               shade_q2_partial, shade_span)
+                               shade_end_partial, shade_span)
 
 
 def _labels(ax):
@@ -30,16 +31,16 @@ def test_backend_is_agg():
 
 def test_broken_pair_quarter_geometry():
     """Legacy broken_pair verbatim (plot_fig6_review.py and 5 siblings):
-    left panel Q1-24 at x=0, right panel Q4-25..Q2-26 at 0..2, joined
+    left panel Q1-24 at x=0, right panel Q4-25..Q3-26 at 0..3, joined
     spines hidden, break marks drawn, left-aligned title."""
     fig = figstyle.plt.figure()
     sf = fig.subfigures(1, 1)
     axl, axr = broken_pair(sf, "share of merged PRs")
     assert axl.get_xlim() == (-0.5, 0.5)
     assert list(axl.get_xticks()) == [0] and _labels(axl) == ["Q1-24"]
-    assert axr.get_xlim() == (-0.4, 2.4)
-    assert list(axr.get_xticks()) == [0, 1, 2]
-    assert _labels(axr) == ["Q4-25", "Q1-26", "Q2-26"]
+    assert axr.get_xlim() == pytest.approx((-0.4, 3.4))
+    assert list(axr.get_xticks()) == [0, 1, 2, 3]
+    assert _labels(axr) == ["Q4-25", "Q1-26", "Q2-26", "Q3-26"]
     assert not axl.spines.right.get_visible()
     assert not axr.spines.left.get_visible()
     assert axl.get_title(loc="left") == "share of merged PRs"
@@ -51,15 +52,16 @@ def test_broken_pair_quarter_geometry():
 def test_broken_pair_month_geometry():
     """Legacy month variant verbatim (plot_adoption_cohorts.py and
     the median twin): Q1-2024 months on the left, the
-    Oct-2025..Jun-2026 window on the right, ticks at [0, 3, 6, 8]."""
+    Oct-2025..Sep-2026 window on the right, ticks at each quarter start
+    and the last month: [0, 3, 6, 9, 11]."""
     fig = figstyle.plt.figure()
     sf = fig.subfigures(1, 1)
     axl, axr = broken_pair(sf, "fleet operators", span="month")
     assert axl.get_xlim() == (-0.5, len(BASELINE) - 0.5)
     assert list(axl.get_xticks()) == [1] and _labels(axl) == ["Q1-24"]
     assert axr.get_xlim() == (-0.5, len(WINDOW) - 0.5)
-    assert list(axr.get_xticks()) == [0, 3, 6, 8]
-    assert _labels(axr) == [WINDOW[i][2:7] for i in (0, 3, 6, 8)]
+    assert list(axr.get_xticks()) == [0, 3, 6, 9, 11]
+    assert _labels(axr) == [WINDOW[i][2:7] for i in (0, 3, 6, 9, 11)]
     figstyle.plt.close(fig)
 
 
@@ -93,7 +95,7 @@ def test_broken_pair_month_marks_every_month():
     assert _labels(axr) == [m[2:7] for m in window]
     dl, dr = broken_pair(sf.flat[1], "t", span="month")
     assert list(dl.get_xticks()) == [1] and _labels(dl) == ["Q1-24"]
-    assert list(dr.get_xticks()) == [0, 3, 6, 8]
+    assert list(dr.get_xticks()) == [0, 3, 6, 9, 11]
     figstyle.plt.close(fig)
 
 
@@ -116,8 +118,8 @@ def test_broken_axes_paper_variant():
     quarter labels, ylabel on the left panel."""
     fig, axl, axr = broken_axes("share (%)")
     assert axl.get_xlim() == (-0.5, 0.5) and _labels(axl) == ["Q1-2024"]
-    assert axr.get_xlim() == (-0.4, 2.4)
-    assert _labels(axr) == ["Q4-2025", "Q1-2026", "Q2-2026"]
+    assert axr.get_xlim() == pytest.approx((-0.4, 3.4))
+    assert _labels(axr) == ["Q4-2025", "Q1-2026", "Q2-2026", "Q3-2026"]
     assert axl.get_ylabel() == "share (%)"
     assert fig.get_size_inches().tolist() == [8, 4.5]
     figstyle.plt.close(fig)
@@ -141,29 +143,31 @@ def test_no_plot_script_sets_a_caption():
     assert offenders == []
 
 
-def test_q2_band_disappears_once_the_quarter_finalizes(monkeypatch):
+def test_end_band_disappears_once_the_quarter_finalizes(monkeypatch):
     """Codex review P1: the Q2 band was unconditional, so every quarter
     figure would keep shading and labelling Q2 'provisional' after the
     finalization re-pull. Derive it from the data stamp instead."""
     from pipeline import detect
     fig, ax = figstyle.plt.subplots()
-    monkeypatch.setattr(detect, "AS_OF", "2026-08-25T00:00:00Z")
-    assert shade_q2_partial(ax) is not None      # windows still open
-    monkeypatch.setattr(detect, "AS_OF", "2026-08-26T00:00:00Z")
-    assert shade_q2_partial(ax) is None          # finalized: no band
+    monkeypatch.setattr(detect, "AS_OF", "2026-11-25T00:00:00Z")
+    assert shade_end_partial(ax) is not None     # windows still open
+    monkeypatch.setattr(detect, "AS_OF", "2026-11-26T00:00:00Z")
+    assert shade_end_partial(ax) is None         # finalized: no band
     figstyle.plt.close(fig)
 
 
-def test_shade_q2_partial_params(monkeypatch):
-    """The magic band verbatim: axvspan(1.6, 2.4, color="0.85", alpha=0.5,
-    zorder=0) — previously copied into 11 call sites."""
+def test_shade_end_partial_params(monkeypatch):
+    """The band over the end quarter's slot (x=3, the fourth window
+    quarter), styled color="0.85", alpha=0.5, zorder=0 like every
+    provisional band."""
     from pipeline import detect
-    monkeypatch.setattr(detect, "AS_OF", "2026-08-01T00:00:00Z")
+    monkeypatch.setattr(detect, "AS_OF", "2026-11-01T00:00:00Z")
     fig, ax = figstyle.plt.subplots()
-    span = shade_q2_partial(ax)
-    assert (span.get_x(), span.get_x() + span.get_width()) == (1.6, 2.4)
+    span = shade_end_partial(ax)
+    assert (span.get_x(), span.get_x() + span.get_width()) == \
+        pytest.approx((2.6, 3.4))
     assert span.get_alpha() == 0.5 and span.get_zorder() == 0
-    assert span.get_label() == "Q2 partial (w8 windows open)"
+    assert span.get_label() == "Q3 partial (w8 windows open)"
     generic = shade_span(ax, -0.5, 0.5, "w8 window open")
     assert (generic.get_x(),
             generic.get_x() + generic.get_width()) == (-0.5, 0.5)
@@ -172,17 +176,17 @@ def test_shade_q2_partial_params(monkeypatch):
 
 
 def test_shade_provisional_bands_the_open_month_suffix(monkeypatch):
-    """The monthly analogue of shade_q2_partial: one span over the
+    """The monthly analogue of shade_end_partial: one span over the
     trailing window months whose w8 windows are still open, gone once
     every month matures (same auto-finalization rule)."""
     from pipeline import detect
     fig, ax = figstyle.plt.subplots()
-    # 2026-05 matures at 2026-07-26; 2026-06 at 2026-08-26
-    monkeypatch.setattr(detect, "AS_OF", "2026-08-01T00:00:00Z")
+    # 2026-08 matures at 2026-10-26; 2026-09 at 2026-11-26
+    monkeypatch.setattr(detect, "AS_OF", "2026-11-01T00:00:00Z")
     span = figstyle.shade_provisional(ax, WINDOW)
-    assert (span.get_x(), span.get_x() + span.get_width()) == (7.5, 8.5)
+    assert (span.get_x(), span.get_x() + span.get_width()) == (10.5, 11.5)
     assert span.get_label() == "w8 windows open (merged provisional)"
-    monkeypatch.setattr(detect, "AS_OF", "2026-08-26T00:00:00Z")
+    monkeypatch.setattr(detect, "AS_OF", "2026-11-26T00:00:00Z")
     assert figstyle.shade_provisional(ax, WINDOW) is None
     figstyle.plt.close(fig)
 
@@ -191,7 +195,7 @@ def test_broken_axes_month_geometry():
     """Month-domain twin of broken_axes (monthly paper figures 2/3):
     every baseline and window month labeled, width scaling with the
     window."""
-    window = WINDOW + ["2026-07"]
+    window = WINDOW + ["2026-10"]
     fig, axl, axr = figstyle.broken_axes_month("share (%)", window)
     assert axl.get_xlim() == (-0.5, len(BASELINE) - 0.5)
     assert _labels(axl) == [m[2:7] for m in BASELINE]
@@ -319,7 +323,8 @@ def test_loc_series_and_month_lists_are_the_legacy_values():
     ]
     assert BASELINE == ["2024-01", "2024-02", "2024-03"]
     assert WINDOW == ["2025-10", "2025-11", "2025-12", "2026-01", "2026-02",
-                      "2026-03", "2026-04", "2026-05", "2026-06"]
+                      "2026-03", "2026-04", "2026-05", "2026-06", "2026-07",
+                      "2026-08", "2026-09"]
 
 
 def test_save_writes_png_and_prints(tmp_path, capsys):

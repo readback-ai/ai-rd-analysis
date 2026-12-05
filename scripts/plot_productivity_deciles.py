@@ -15,8 +15,8 @@ group contains undetected use, which biases against finding a gap
 between the groups.
 
 Two variants:
-  productivity_deciles_monthly          endpoints 2025-10 vs 2026-06
-  productivity_deciles_quarterly   Oct-Dec vs Apr-Jun means
+  productivity_deciles_monthly          endpoints 2025-10 vs 2026-09
+  productivity_deciles_quarterly   Oct-Dec vs Jul-Sep means
 
 Read the QUARTERLY one for trend: single months are dominated by
 volatility (the monthly endpoint ratio spans p10 0.08x to p90 19.9x), and
@@ -62,12 +62,12 @@ def table(rows: dict, name: str, pre_label: str, post_label: str) -> Table:
 
 def collect() -> Table:
     return table(productivity_deciles(basis="month"), NAME,
-                 "2025-10", "2026-06")
+                 "2025-10", "2026-09")
 
 
 def collect_quarterly() -> Table:
     return table(productivity_deciles(basis="quarter"), QUARTERLY_NAME,
-                 "Oct-Dec 2025", "Apr-Jun 2026")
+                 "Oct-Dec 2025", "Jul-Sep 2026")
 
 
 GROUP_STYLE = {"all": ("0.45", "-"), "ever_ai": (PAIR_ORANGE[0], "-"),

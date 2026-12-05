@@ -108,25 +108,26 @@ def test_comment_cap_applies_to_a_reviewers_total_across_reviews():
     assert attention.human_comment_count(pr) == attention.COMMENT_CAP + 3
 
 
-def test_q2_provisionality_note_clears_on_finalization(monkeypatch):
+def test_end_quarter_provisionality_note_clears_on_finalization(monkeypatch):
     """Codex review P1: report captions asserted Q2 was 'w8-deflated for
     May/June PRs' unconditionally, so a finalized quarter would keep
     publishing the caveat. Derive it from the data stamp."""
     from pipeline.studies import productivity
-    monkeypatch.setattr(detect, "AS_OF", "2026-08-25T00:00:00Z")
-    assert "w8-deflated" in productivity.q2_provisionality_note()
-    monkeypatch.setattr(detect, "AS_OF", "2026-08-26T00:00:00Z")
-    assert productivity.q2_provisionality_note() == ""
+    monkeypatch.setattr(detect, "AS_OF", "2026-11-25T00:00:00Z")
+    assert "w8-deflated" in productivity.end_quarter_provisionality_note()
+    monkeypatch.setattr(detect, "AS_OF", "2026-11-26T00:00:00Z")
+    assert productivity.end_quarter_provisionality_note() == ""
 
 
-def test_figure3_caption_drops_the_q2_caveat_on_finalization(monkeypatch):
+def test_figure3_caption_drops_the_end_quarter_caveat_on_finalization(
+        monkeypatch):
     """Codex review P2: paper_tables.core() hard-coded '(Q2 provisional)',
     so both the quarterly and monthly regenerated reports would keep
     labelling Q2 provisional after the finalization re-pull."""
     from pipeline.studies import paper_tables
-    monkeypatch.setattr(detect, "AS_OF", "2026-08-25T00:00:00Z")
-    assert "(Q2 provisional)" in paper_tables.core_caption()
-    monkeypatch.setattr(detect, "AS_OF", "2026-08-26T00:00:00Z")
+    monkeypatch.setattr(detect, "AS_OF", "2026-11-25T00:00:00Z")
+    assert "(Q3 provisional)" in paper_tables.core_caption()
+    monkeypatch.setattr(detect, "AS_OF", "2026-11-26T00:00:00Z")
     caption = paper_tables.core_caption()
     assert "provisional" not in caption
     assert "merged = w8 rule" in caption      # the rest of it survives
@@ -1497,7 +1498,7 @@ def test_zero_comment_share_does_not_condition_on_being_reviewed():
 def test_productivity_deciles_quarterly_basis_averages_three_months():
     """The single-month endpoints are dominated by month-to-month
     volatility (p10 0.08x to p90 19.9x on the full panel), so the
-    quarterly basis averages Oct-Dec and Apr-Jun per contributor before
+    quarterly basis averages Oct-Dec and Jul-Sep per contributor before
     taking deciles."""
     from pipeline.studies import productivity
     W = productivity.WINDOW_MONTHS
@@ -1506,10 +1507,11 @@ def test_productivity_deciles_quarterly_basis_averages_three_months():
         return [0.0, sub, 0, 1, 1, sub, 0.0]
 
     # one contributor active every month; submitted 3/6/9 in Oct-Dec
-    # (mean 6) and 10/20/30 in Apr-Jun (mean 20)
+    # (mean 6) and 10/20/30 in Jul-Sep (mean 20)
     vals = {W[0]: 3.0, W[1]: 6.0, W[2]: 9.0,
             W[3]: 1.0, W[4]: 1.0, W[5]: 1.0,
-            W[6]: 10.0, W[7]: 20.0, W[8]: 30.0}
+            W[6]: 1.0, W[7]: 1.0, W[8]: 1.0,
+            W[9]: 10.0, W[10]: 20.0, W[11]: 30.0}
     acc = {"solo": {m: row(v) for m, v in vals.items()}}
     mp = pytest.MonkeyPatch()
     try:

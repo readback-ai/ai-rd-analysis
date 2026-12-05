@@ -27,7 +27,7 @@ ADOPTION MEASUREMENT — traceable-adoption share, a floor (METHODS: all
 detection is evidence-based). Q1-2024 is EXCLUDED from the adoption
 contrast: its zero is by construction (no detectable channel existed),
 so a low-endpoint there measures marker availability, not low adoption.
-Endpoints come from the adoption-era quarters (Q4-2025..Q2-2026) only.
+Endpoints come from the adoption-era quarters (Q4-2025..Q3-2026) only.
 
 PILOT design (2026-08-02):
 
@@ -83,12 +83,13 @@ from statistics import median
 
 from pipeline.analyze import bootstrap_ci, weighted_mean
 from pipeline.detect import AS_OF, _iso
+from pipeline.frame import PERIODS as FRAME_PERIODS
 from pipeline.frame import ai_contrast_eligible, study_frame
 from pipeline.ghx import _gh, graphql_nodes, rest_count
 from pipeline.scan_orgs import QUARTER_RANGES, resolve_period
 
-PERIODS = ["Q1-2024", "Q4-2025", "Q1-2026", "Q2-2026"]
-ADOPTION_PERIODS = ["Q4-2025", "Q1-2026", "Q2-2026"]   # Q1-2024 excluded
+PERIODS = list(FRAME_PERIODS)
+ADOPTION_PERIODS = PERIODS[1:]   # Q1-2024 excluded
 ADOPTION_ERA_START = "2025-10"   # first adoption-era month (monthly mode)
 SEED = 20260630
 SAMPLE_RATE = 0.001          # ~0.1% of the eligible merged frame
@@ -1117,7 +1118,7 @@ def print_exposure(granularity: str = "quarter",
 
 def group_periods(periods: list[str]) -> list[str]:
     """The grouping window for low/high-AI membership: the latest
-    adoption-era quarter (Q2-2026), or its monthly analog — the last
+    adoption-era quarter (the frame's end quarter), or its monthly analog — the last
     three finalized era months."""
     era = adoption_era(periods)
     if era and era[0].startswith("Q"):
@@ -1126,11 +1127,12 @@ def group_periods(periods: list[str]) -> list[str]:
 
 
 def _stamp_denominators(records: dict, created: dict[str, list],
-                        group_pers: tuple[str, ...] = ("Q2-2026",)) -> None:
+                        group_pers: tuple[str, ...] = (PERIODS[-1],)) -> None:
     """Freeze the table's OTHER inputs into the records: each cell gets
     its creation-bucketed mature-merged denominator, and EVERY row gets
     the repo's grouping-window inputs `q2: [ai_numerator,
-    merged_denominator]`, summed over group_pers (the latest era
+    merged_denominator]` (field name kept from when the window was
+    Q2-2026; it is the grouping window), summed over group_pers (the latest era
     quarter, or the last three finalized era months) and stamped on
     EVERY row — a repo whose grouping-window cell is missing from an
     honest partial freeze must still carry its group membership.
