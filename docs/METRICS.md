@@ -19,12 +19,15 @@ detection layer. Every generated table carries this caption.
 The unit is the PULL REQUEST, censused per (repo, quarter):
 - **Window**: PRs are selected by CREATION date inside the quarter
   (`census.pull_cell` query `created:<range>`); quarters are Q1-2024,
-  Q4-2025, Q1-2026, Q2-2026.
-- **Frame, as-of, and the w8 rule**: `detect.CUTOFF = 2026-06-30` is the
-  FRAME end — the last PR-creation date in the study; it never changes.
-  `detect.AS_OF` is the DATA-COLLECTION stamp — the instant the census
-  was last pulled, bumped at each re-pull (currently
-  `2026-09-01T21:03:34Z`, the 2026-08 monthly update) — and governs w8
+  Q4-2025, Q1-2026, Q2-2026, Q3-2026 (Q3-2026 as the union of its three
+  month cells, METHODS §0).
+- **Frame, as-of, and the w8 rule**: `detect.CUTOFF = 2026-09-30` is the
+  FRAME end — the last PR-creation date in the study; it moves only when
+  a quarter is promoted into the frame (2026-06-30 until the 2026-12-05
+  Q3 revision). `detect.AS_OF` is the DATA-COLLECTION stamp — the
+  instant the census was last pulled, bumped at each re-pull (currently
+  `2026-12-05T16:43:04Z`, the 2026-09 monthly update that re-pulled all
+  of Q3) — and governs w8
   maturity only. Per-PR outcomes are measured at **8 weeks from PR
   creation** (`PRClass.merged/rejected`, frozen convention §1d): a merge
   counts iff it happened within 56 days of creation. `classify_pr` puts
@@ -41,7 +44,9 @@ The unit is the PULL REQUEST, censused per (repo, quarter):
   the maturity frontier to 2026-06-06; June's last window closed
   2026-08-25T23:59:59Z and the finalization re-pull ran on 2026-08-27
   (`AS_OF` 2026-08-27T17:40:17Z; `monthly_update 2026-08 --revise-only`,
-  §1c), closing every Q2 window. Under the current stamp all
+  §1c), closing every Q2 window. Q3-2026's last window closed
+  2026-11-25T23:59:59Z and the 2026-12-05 re-pull collected all three of
+  its months after that. Under the current stamp all
   frozen-quarter PRs are mature; only the registered incremental months
   carry provisional cells.
   Residual: per-commit
@@ -110,7 +115,7 @@ both framings are reported.
 
 - **Contributor weighting (primary)**: weighted mean of per-repo rates,
   weight = repo's core human contributors ACTIVE IN THE STUDY WINDOW —
-  ≥5 commits authored during Q4-2025..Q2-2026, bots excluded, from GitHub's
+  ≥5 commits authored during Q4-2025..Q3-2026, bots excluded, from GitHub's
   weekly contributor statistics (`pipeline.contributors` →
   `data/derived/repo_contributors_window.csv`). Answers "the typical
   currently-active AI-org developer's PR flow"; a dormant project's
@@ -248,7 +253,7 @@ argument — one section = one module invocation):
     reported), arms all/AI/nonAI (profile `all` + `ai_contrast_eligible`,
     so all = AI + nonAI). Headline = within-org contrast on TRACEABLE
     adoption (an evidence floor, not literal adoption): per org (≥20
-    PRs/quarter, ≥2 qualifying quarters among Q4-2025..Q2-2026 —
+    PRs/quarter, ≥2 qualifying quarters among Q4-2025..Q3-2026 —
     Q1-2024 is excluded as an endpoint since its zero is by
     construction — and nonzero adoption spread), churn at the
     highest-adoption quarter over the lowest: geometric-mean multiple
@@ -294,17 +299,17 @@ prefixes of the population files, repo count, and cell-coverage numbers
   survivor-selected toward long-tenured maintainers), and the
   **productive panel** (panel members with >=`PRODUCTIVE_MIN_QUARTER` =
   5 submitted PRs in EVERY study quarter and a mean of >=`ACTIVE_FLOOR`
-  = 10 per quarter over all four). Membership is decided ONCE and the
+  = 10 per quarter over all five). Membership is decided ONCE and the
   baseline quarter counts like any other: a per-quarter floor re-selects
   people each quarter on a quantity correlated with the outcome and
   churns those near the line — under such a rule 68% of the insiders
   who ever cleared 10 PRs in a window quarter crossed the line at least
   once — and a window-only mean admits people who ramped up during the
   window, overstating growth. The 10/quarter mean is the Figure A5
-  floor that makes never-AI a behavioural claim (>=40 study-quarter PRs
+  floor that makes never-AI a behavioural claim (>=50 study-quarter PRs
   with no marker).
   Slices: all, ever-AI, never-AI (any AI-involved PR in the Q4-2025..
-  Q2-2026 window, as in the decile studies). Bands are seeded percentile
+  Q3-2026 window, as in the decile studies). Bands are seeded percentile
   bootstraps of the median over persons; `n` per quarter is in the CSV.
   The growth twins (`productivity.insider_growth`;
   `artifacts/insider_medians_growth_*.png`) divide every series by its

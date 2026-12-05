@@ -31,7 +31,7 @@ uv run python -m pipeline.studies.layers            # exact layer decomposition
 | `enum_repos` | AI-evidence repos per org (paginated marker hits by repo) | `raw/enum_repos/` |
 | `census` | PR nodes (commits+reviews+assoc+size+headRefName+mergedBy); adaptive sub-windows + cursor pagination, atomic writes, fail-hard on saturation | `raw/census-v2/` |
 | `enum_strata` | AI-topic repos of repo-scoped orgs (full pagination, DONE sentinels) | TSV append |
-| `contributors` | window-scoped contributor weights (Q4-2025..Q2-2026 active core) | CSV |
+| `contributors` | window-scoped contributor weights (Q4-2025..Q3-2026 active core) | CSV |
 | `branch_scan` | branch-prefix PR counts per org x quarter (detection layer C) | TSV append |
 | `pull_prs` | targeted PR hydration + org-stratified branch-PR samples | JSON cells |
 | `analyze` | per-repo rates -> equal- & contributor-weighted means + bootstrap 95% CIs; bot review decomposed into `ai_review` vs `other_bot_review` | (reads cells) |

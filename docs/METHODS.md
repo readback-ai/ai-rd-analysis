@@ -9,11 +9,19 @@ organizations; this document is canonical. Results live in
 
 ## 0. Study cutoff and as-of policy
 
-The study cutoff is **2026-06-30** (end of Q2-2026): the last PR-creation
-date of the frozen quarterly frame.
+The study cutoff is **2026-09-30** (end of Q3-2026): the last PR-creation
+date of the frozen quarterly frame, which has five quarters — the Q1-2024
+baseline and Q4-2025..Q3-2026. (Until the 2026-12-05 revision the frame
+ended at Q2-2026, cutoff 2026-06-30; Q3-2026 was promoted from the monthly
+extension to a headline quarter once its w8 windows had closed.)
+
+The **population cutoff** stays **2026-06-30**: membership (§1) is decided
+on evidence created on or before that date, and the population is frozen.
+Q3-2026 extends the activity series of the same population; it does not
+admit or drop members (`regenerate.POPULATION_CUTOFF`).
 - **Activity data** (PRs, commits, reviews, branch-prefix counts) is
   windowed by PR CREATION: every frozen-quarter query carries
-  `created:<=2026-06-30` bounds. The cutoff bounds creation, not events —
+  `created:<=2026-09-30` bounds. The cutoff bounds creation, not events —
   a merge or review inside a PR's 8-week window counts even when it falls
   after the cutoff — and the incremental monthly updates (§1c) collect
   PRs created in the registered months after it. Because all per-PR fate
@@ -21,18 +29,30 @@ date of the frozen quarterly frame.
   whose 8-week window was still open at the as-of are simply skipped by
   the fate metrics — less data on the trailing period, not skewed data.
   Q2-2026 fates finalized with the 2026-08-27 re-pull (stamp
-  2026-08-27T17:40:17Z; §1c).
+  2026-08-27T17:40:17Z; §1c); Q3-2026 was collected month by month and
+  all three months were re-pulled together once September's windows had
+  closed (2026-12-05 re-pull, stamp 2026-12-05T16:43:04Z), so every
+  quarter's fates are final.
+- **Q3-2026 cells are month-shaped**: the monthly runbook collected
+  2026-07, 2026-08 and 2026-09 as month cells, and the quarter is read as
+  their union (`scan_orgs.MONTH_COLLECTED`; collectors request the months,
+  the coverage gate checks their gap-free union).
 - **Classification metadata** (repo topics, descriptions, star counts,
   org descriptions) has no historical API — it was observed 2026-07-07..09,
-  as close to the cutoff as possible, and applied uniformly to all orgs. Drift
-  over those days is assumed negligible; the observation date is recorded in
-  each snapshot file.
-- **Ownership** (org-type cut) is pinned as-of the cutoff: e.g. xai-org
-  counts as public (SpaceX acquisition + IPO completed before the cutoff).
+  as close to the population cutoff as possible, and applied uniformly to
+  all orgs. Drift over those days is assumed negligible; the observation
+  date is recorded in each snapshot file.
+- **Ownership** (org-type cut) is pinned as-of the population cutoff:
+  e.g. xai-org counts as public (SpaceX acquisition + IPO completed before
+  it).
 - **Contributor weights** are WINDOW-SCOPED: core committers active in
-  Q4-2025..Q2-2026 (≥5 commits, bots excluded) from GitHub's weekly
-  contributor statistics (`repo_contributors_window.csv`); the all-time
-  variant is retained only as a sensitivity file.
+  Q4-2025..Q3-2026 (≥5 commits, bots excluded) from GitHub's weekly
+  contributor statistics (`repo_contributors_window.csv`, re-pulled
+  2026-12-05 for the extended window); the all-time variant is retained
+  only as a sensitivity file.
+- **Endpoints**: every then-vs-now comparison (persistent authors, the
+  insider and activity deciles, the churn low/high-AI grouping window)
+  uses the frame's END quarter, now Q3-2026.
 
 ## 1. Population: five rules, one override table
 
@@ -78,7 +98,7 @@ non-nested; Q1-2024, the false-positive control, never counts toward
 admission. For repo-scoped orgs the branch counts cover their in-scope
 repos only (per-repo queries), matching the census universe (R5).
 Alternatively >=0.1% of the org's censused PRs (rate computed from the census
-evidence pair only); windows all <= cutoff. An org with no measurable AI-tool footprint contributes
+evidence pair only); windows all <= the population cutoff (2026-06-30). An org with no measurable AI-tool footprint contributes
 nothing to AI-practice metrics and only noise to denominators.
 
 **R5 — Scope.** AI developers enter FULL-ORG, except the declared
@@ -173,14 +193,14 @@ AI-topic repos. Appendix cuts (org-type public/private/community via
    tables, images and reports keep describing the previous stamp.
    Provisional annotations are DERIVED from the stamp, never hard-coded
    (`detect.w8_closed` is the single home of the question;
-   `figstyle.shade_q2_partial` drops the Q2 band and
-   `productivity.q2_provisionality_note` empties its caption once Q2
-   closes), so regeneration alone clears them.
+   `figstyle.shade_end_partial` drops the end-quarter band and
+   `productivity.end_quarter_provisionality_note` empties its caption
+   once the end quarter closes), so regeneration alone clears them.
 6. MONTHLY FIGURE VARIANTS (opt-in): `plot_all.py --monthly` additionally
    renders a monthly twin of each figure under a distinct `*_monthly`
    stem (PNG and `artifacts/data/*.csv` alike), and
    `--through YYYY-MM` (implies `--monthly`) extends the monthly x-axis
-   past its default frozen end (2026-06) to any censused registry month
+   past its default frozen end (2026-09) to any censused registry month
    — the default, flag-less run stays the frozen quarterly set. Monthly
    rows use the 2-PR/month repo floor (step 4) and carry no ×-baseline
    multiples (a single baseline month is not the frozen Q1-2024 baseline
@@ -228,8 +248,9 @@ trusted, so brownout-poisoned empty caches self-heal on the next run.
    Immature PRs are skipped by the fate metrics (their `PRClass` flags
    are ordinary booleans; `w8_mature` gates reporting) — trailing periods
    are PROVISIONAL and labeled; Q2-2026 finalized with the 2026-08-27
-   re-pull (8 weeks past quarter end; runbook §1c), and under the
-   current stamp only the incremental months are provisional. Corollary: mature
+   re-pull (8 weeks past quarter end; runbook §1c) and Q3-2026 with the
+   2026-12-05 re-pull, so under the current stamp no frame quarter is
+   provisional — only incremental months past the frame can be. Corollary: mature
    PRs are immutable under as-of advances.
 2. **Matched-horizon-only fate comparisons**: "ever resolved" is a
    different quantity per cohort and must never be compared across cohorts.
@@ -470,8 +491,8 @@ residue (`studies.review_modes`).
 
 ## 3. Census design (`precount.py`, `census.py`)
 
-For every population repo × 4 quarters (Q1-2024, Q4-2025, Q1-2026, Q2-2026
-— full quarters): denominators via batched aliased-GraphQL counts; PR nodes
+For every population repo × 5 quarters (Q1-2024, Q4-2025, Q1-2026, Q2-2026,
+Q3-2026 — full quarters; Q3-2026 as its three month cells, §0): denominators via batched aliased-GraphQL counts; PR nodes
 via the search API into the census store `raw/census-v2/` (the historical name
 encodes the query version). Repo-quarters are collected COMPLETELY: the
 sub-window count adapts to PR volume (integer-boundary date splits — float
@@ -539,7 +560,7 @@ Per-repo-period rates over PRs (repo floor: **≥5 PRs/quarter, ≥2
 PRs/month** — comparable thresholds per unit time; `analyze --min-prs`,
 `slices.MIN_PRS`), then **contributor-weighted** means across repos:
 weight = the repo's core human contributors active in the study window
-(≥5 commits authored in Q4-2025..Q2-2026, bots excluded, from GitHub
+(≥5 commits authored in Q4-2025..Q3-2026, bots excluded, from GitHub
 weekly contributor stats; `repo_contributors_window.csv`; all-time variant
 kept for sensitivity). Contributor weighting answers "what does the
 typical AI-org developer's PR flow look like"; pooled and equal-weight
@@ -689,8 +710,9 @@ content.
   (`AS_OF` = CUTOFF) PRs created after ~2026-05-05 were w8-immature and
   skipped by the fate metrics (excluded, not miscounted); the 2026-08-01
   update moved the frontier to 2026-06-06 and the 2026-08-27 re-pull
-  finalized every Q2 window (§1c). Under the current stamp only the
-  incremental months are provisional.
+  finalized every Q2 window (§1c). Q3-2026 was promoted to the frame
+  only after its windows closed (2026-12-05 re-pull), so no frame quarter
+  is provisional under the current stamp.
 - **Repo-periods permanently inaccessible** — each waived explicitly in
   `inaccessible_repos.txt` (75 repos; the census manifest carries the
   current repo-period coverage). The list GROWS as repos are deleted or
