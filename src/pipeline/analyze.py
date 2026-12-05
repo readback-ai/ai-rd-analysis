@@ -58,7 +58,7 @@ def period_of(rng: str, quarters: dict[str, str]) -> str | None:
     return None
 
 
-CENSUSED_QUARTERS = ["Q1-2024", "Q4-2025", "Q1-2026", "Q2-2026"]
+CENSUSED_QUARTERS = ["Q1-2024", "Q4-2025", "Q1-2026", "Q2-2026", "Q3-2026"]
 INCREMENTAL_REGISTRY = Path("data/derived/incremental_months.txt")
 
 

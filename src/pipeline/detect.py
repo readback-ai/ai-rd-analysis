@@ -34,7 +34,7 @@ from dataclasses import dataclass
 # carry per-commit timestamps, so a marker-bearing commit pushed to a
 # still-open in-window PR after collection is not filterable (layer A
 # only; exposure grows with re-collection lag).
-CUTOFF = "2026-06-30T23:59:59Z"
+CUTOFF = "2026-09-30T23:59:59Z"
 # AS_OF: the data-collection stamp — when the census cells were last
 # (re-)pulled. Governs w8 MATURITY only (a PR's fate is reportable once
 # its 56-day window closed before we last looked). BUMP at each re-pull

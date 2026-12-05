@@ -151,5 +151,26 @@ def test_study_groups_matches_flat_frame(monkeypatch):
 def test_constants_match_legacy_values():
     """PERIODS ×7 and CAP ×4 copies collapse onto these; any drift here
     would silently change every study."""
-    assert frame.PERIODS == ["Q1-2024", "Q4-2025", "Q1-2026", "Q2-2026"]
+    assert frame.PERIODS == ["Q1-2024", "Q4-2025", "Q1-2026", "Q2-2026",
+                             "Q3-2026"]
     assert frame.CAP == 20_000
+
+
+def test_frame_periods_are_the_censused_quarters():
+    """The study frame and analyze's censused-quarter list are one list:
+    a quarter added to one but not the other is censused but never
+    reported, or reported with no coverage behind it."""
+    from pipeline.analyze import CENSUSED_QUARTERS
+    assert frame.PERIODS == CENSUSED_QUARTERS
+
+
+def test_frame_ends_at_q3_2026():
+    """CUTOFF is the last PR-creation instant of the frame's final
+    quarter, and the window-scoped contributor weights span the
+    adoption-era quarters Q4-2025..Q3-2026."""
+    from pipeline import contributors, detect
+    from pipeline.scan_orgs import QUARTER_RANGES
+    assert QUARTER_RANGES["Q3-2026"] == "2026-07-01..2026-09-30"
+    assert detect.CUTOFF == "2026-09-30T23:59:59Z"
+    assert detect.CUTOFF[:10] == QUARTER_RANGES[frame.PERIODS[-1]][-10:]
+    assert contributors.WINDOW == ("2025-10-01", "2026-09-30")

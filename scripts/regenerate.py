@@ -6,7 +6,7 @@ modules, so rerunning after interruption is safe and cheap.
   A. enum_strata      AI-topic repos of repo-scoped orgs -> strata_repos.tsv
   B. population repos full-org members' censused repos + strata repos
                       -> data/derived/population_repos.txt
-  C. precount+census  fill cells for repos never censused (4 quarters)
+  C. precount+census  fill cells for repos never censused (5 quarters)
   D. contributors     core-contributor weights for new repos
   E. convergence      recompute census-based evidence; re-run org_set; if
                       the population changed, LOOP back to A (bounded) so new
@@ -86,6 +86,37 @@ def inaccessible() -> set[str]:
     return set(p.read_text().split()) if p.exists() else set()
 
 
+# Quarters the monthly runbook (METHODS §1c) collected month by month. Their
+# cells are month-shaped, so collection requests the months: a quarter token
+# looks for a quarter-shaped cell, finds none, and re-pulls the quarter.
+MONTH_COLLECTED = ("Q3-2026",)
+
+# Population evidence (METHODS §1 R4) is windowed to PR creation on or
+# before this date. Quarters added to the activity frame after it extend
+# the series; they do not change who is in the population.
+POPULATION_CUTOFF = "2026-06-30"
+
+
+def _months(rng: str) -> list[str]:
+    start, end = rng.split("..")
+    y, m = int(start[:4]), int(start[5:7])
+    out = []
+    while f"{y}-{m:02d}" <= end[:7]:
+        out.append(f"{y}-{m:02d}")
+        y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+    return out
+
+
+def collection_periods() -> list[str]:
+    """Period tokens covering every censused quarter, as collected."""
+    from pipeline.analyze import CENSUSED_QUARTERS
+    from pipeline.scan_orgs import QUARTER_RANGES
+    out: list[str] = []
+    for q in CENSUSED_QUARTERS:
+        out += _months(QUARTER_RANGES[q]) if q in MONTH_COLLECTED else [q]
+    return out
+
+
 def stage_c(repos_file: Path) -> None:
     """Collect cells for the manifest MINUS documented-inaccessible repos —
     those stay in the population (coverage waives them) but must not be
@@ -97,28 +128,30 @@ def stage_c(repos_file: Path) -> None:
     filtered.write_text("\n".join(todo) + "\n")
     print(f"collecting {len(todo)} repos ({len(skip)} documented "
           f"inaccessible, waived)", flush=True)
-    run("pipeline.precount", "--repos", str(filtered),
-        "--periods", "Q1-2024", "Q4-2025", "Q1-2026", "Q2-2026")
-    run("pipeline.census", "--repos", str(filtered),
-        "--periods", "Q1-2024", "Q4-2025", "Q1-2026", "Q2-2026")
+    periods = collection_periods()
+    run("pipeline.precount", "--repos", str(filtered), "--periods", *periods)
+    run("pipeline.census", "--repos", str(filtered), "--periods", *periods)
 
 
 def stage_d(repos_file: Path) -> None:
-    """Window-scoped contributor weights (Q4-2025..Q2-2026 active core
+    """Window-scoped contributor weights (Q4-2025..Q3-2026 active core
     committers; pipeline.contributors). Fails nonzero on pull failures."""
     print("=== D: contributor weights (window-scoped) ===", flush=True)
     run("pipeline.contributors", "--repos", str(repos_file),
         "--out", str(DRV / "repo_contributors_window.csv"))
 
 
-def stage_e() -> bool:
-    print("=== E: evidence convergence check ===", flush=True)
-    from pipeline.analyze import group_by_period, load_cells
+def census_evidence(cells) -> dict[str, list[int]]:
+    """org -> [AI-evidence PRs, PRs] over the census quarters that end on
+    or before POPULATION_CUTOFF (R4's census-derived evidence source)."""
+    from pipeline.analyze import group_by_period
     from pipeline.detect import (MARKERS, pr_agent_author, pr_ai_tools,
                                  pr_branch_tool)
     from pipeline.scan_orgs import QUARTER_RANGES
+    quarters = {q: r for q, r in QUARTER_RANGES.items()
+                if r.split("..")[1] <= POPULATION_CUTOFF}
     ev: dict[str, list[int]] = {}
-    for (repo, _), prs in group_by_period(load_cells(), QUARTER_RANGES).items():
+    for (repo, _), prs in group_by_period(cells, quarters).items():
         org = repo.split("/")[0].lower()
         e, t = ev.setdefault(org, [0, 0])
         for p in prs:
@@ -126,6 +159,13 @@ def stage_e() -> bool:
             if pr_ai_tools(p, MARKERS) or pr_agent_author(p) or pr_branch_tool(p):
                 e += 1
         ev[org] = [e, t]
+    return ev
+
+
+def stage_e() -> bool:
+    print("=== E: evidence convergence check ===", flush=True)
+    from pipeline.analyze import load_cells
+    ev = census_evidence(load_cells())
     json.dump(ev, (DRV / "census_org_evidence.json").open("w"))
     before = set(population())
     run("pipeline.org_set")
@@ -185,6 +225,7 @@ def _quarter_covered(spans: list[tuple], rng: str) -> bool:
 def coverage_check(repos_file: Path) -> dict:
     """Cell coverage over the manifest; FAIL unless every repo-period has
     gap-free valid-cell coverage or its repo is documented inaccessible."""
+    from pipeline.analyze import CENSUSED_QUARTERS
     from pipeline.scan_orgs import QUARTER_RANGES
     skip = inaccessible()
     repos = repos_file.read_text().split()
@@ -193,16 +234,14 @@ def coverage_check(repos_file: Path) -> dict:
     covered = waived = 0
     for repo in repos:
         spans = index.get(repo, [])
-        for per, rng in QUARTER_RANGES.items():
-            if per == "Q3-2025":
-                continue
+        for per in CENSUSED_QUARTERS:
             if repo in skip:
                 waived += 1
-            elif _quarter_covered(spans, rng):
+            elif _quarter_covered(spans, QUARTER_RANGES[per]):
                 covered += 1
             else:
                 missing.append((repo, per))
-    total = len(repos) * 4
+    total = len(repos) * len(CENSUSED_QUARTERS)
     if missing:
         raise SystemExit(f"census coverage incomplete: {len(missing)} "
                          f"repo-periods missing and not documented "

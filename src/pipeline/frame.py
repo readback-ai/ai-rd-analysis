@@ -36,12 +36,12 @@ the same seed selects different units.
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 
-from pipeline.analyze import group_by_period, load_cells
+from pipeline.analyze import CENSUSED_QUARTERS, group_by_period, load_cells
 from pipeline.detect import MARKERS, PRClass, classify_pr, is_bot_login
 from pipeline.org_set import DRV
 from pipeline.scan_orgs import QUARTER_RANGES
 
-PERIODS = ["Q1-2024", "Q4-2025", "Q1-2026", "Q2-2026"]
+PERIODS = list(CENSUSED_QUARTERS)
 CAP = 20_000    # per-PR LOC cap so one vendored monster can't dominate
 
 

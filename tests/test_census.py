@@ -59,6 +59,7 @@ def test_subwindows_cover_exactly_once(rng, k):
 
 def test_quarter_ranges_use_full_quarters():
     assert QUARTER_RANGES["Q2-2026"].endswith("2026-06-30")   # review gap P2.9
+    assert QUARTER_RANGES["Q3-2026"] == "2026-07-01..2026-09-30"
 
 
 def test_page_size_is_interpolated_into_query():

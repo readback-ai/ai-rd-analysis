@@ -25,7 +25,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-WINDOW = ("2025-10-01", "2026-06-30")     # Q4-2025..Q2-2026 (study quarters)
+WINDOW = ("2025-10-01", "2026-09-30")     # Q4-2025..Q3-2026 (study quarters)
 MIN_COMMITS = 5                           # core threshold within the window
 
 
