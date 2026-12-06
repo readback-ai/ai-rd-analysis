@@ -49,7 +49,11 @@ admit or drop members (`regenerate.POPULATION_CUTOFF`).
   Q4-2025..Q3-2026 (≥5 commits, bots excluded) from GitHub's weekly
   contributor statistics (`repo_contributors_window.csv`, re-pulled
   2026-12-05 for the extended window); the all-time variant is retained
-  only as a sensitivity file.
+  only as a sensitivity file. 72 population repos returned 404 at that
+  re-pull (deleted or made private since collection, among them
+  microsoft/onnxruntime); their weight is carried forward from the
+  Q4-2025..Q2-2026 pull (`contributors_carried_forward.txt`) rather than
+  falling to the 1.0 default.
 - **Endpoints**: every then-vs-now comparison (persistent authors, the
   insider and activity deciles, the churn low/high-AI grouping window)
   uses the frame's END quarter, now Q3-2026.
