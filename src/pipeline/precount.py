@@ -21,6 +21,7 @@ import time
 from pathlib import Path
 
 from pipeline.ghx import cell_path, graphql_nodes, read_cell, rest_count
+from pipeline.repo_names import search_name
 from pipeline.scan_orgs import QUARTER_RANGES, resolve_period
 
 BATCH = 20
@@ -58,7 +59,7 @@ def ensure_precount(repo: str, period: str) -> int | None:
     if total is not None:
         return total
     rng = resolve_period(period)
-    total = rest_count(f"repo:{repo} is:pr created:{rng}",
+    total = rest_count(f"repo:{search_name(repo)} is:pr created:{rng}",
                        endpoint="search/issues")
     time.sleep(2)
     if total is not None:
@@ -91,7 +92,7 @@ def confirm_zero_precount(repo: str, period: str) -> int | None:
     if age < BROWNOUT_WAIT:
         time.sleep(BROWNOUT_WAIT - age)
     rng = resolve_period(period)
-    fresh = rest_count(f"repo:{repo} is:pr created:{rng}",
+    fresh = rest_count(f"repo:{search_name(repo)} is:pr created:{rng}",
                        endpoint="search/issues")
     time.sleep(2)
     if fresh is None:
@@ -112,7 +113,7 @@ def batch_counts(pairs: list[tuple[str, str]]) -> int:
         return 0
     parts = []
     for i, (repo, per) in enumerate(todo):
-        q = f"repo:{repo} is:pr created:{resolve_period(per)}"
+        q = f"repo:{search_name(repo)} is:pr created:{resolve_period(per)}"
         parts.append(f'a{i}: search(query:"{q}", type:ISSUE){{ issueCount }}')
     query = "query{ " + " ".join(parts) + " }"
     data = graphql_nodes(query, {}, ".data", expect=dict)

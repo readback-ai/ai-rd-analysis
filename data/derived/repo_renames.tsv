@@ -1,0 +1,10 @@
+# Population repos renamed or transferred after the population was frozen
+# (pipeline.repo_names). Search queries use the current name; cells, weights
+# and manifests keep the population name. Resolved via GraphQL `repository`,
+# which follows renames, at the 2026-12 Q3-2026 collection.
+# population_name	current_name
+NVIDIA-NeMo/nemo-platform	NVIDIA-NeMo/nemo-helix
+NVIDIA/OpenShell	ai-openshell/openshell
+NVIDIA/infra-controller	dsx-ai-factory/infra-controller
+NVIDIA/nvcf	dsx-ai-factory/nvcf
+ray-project/kuberay	kuberay-project/kuberay

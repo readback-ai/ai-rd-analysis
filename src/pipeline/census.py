@@ -31,6 +31,7 @@ from pathlib import Path
 from pipeline.ghx import cell_path, graphql_nodes, read_cell
 from pipeline.precount import (confirm_zero_precount, ensure_precount,
                                write_precount)
+from pipeline.repo_names import search_name
 from pipeline.scan_orgs import QUARTER_RANGES, resolve_period
 
 PAGE_SIZE = 50   # PRs per GraphQL call; _paginate cursors to the API's
@@ -108,7 +109,7 @@ def pull_cell(repo: str, rng: str) -> tuple[list | None, bool]:
     cached = read_cell(p, list)
     if cached is not None:
         return cached, True
-    q = f"repo:{repo} is:pr created:{rng} sort:created-desc"
+    q = f"repo:{search_name(repo)} is:pr created:{rng} sort:created-desc"
     nodes = _paginate(q, PAGE_SIZE)
     if nodes is None:
         print(f"RETRY {repo} {rng}: small pages (502 dodge)",

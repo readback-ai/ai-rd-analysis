@@ -32,6 +32,7 @@ from pathlib import Path
 
 from pipeline.census import PAGE_SIZE, STAGE
 from pipeline.ghx import cell_path, graphql_nodes, read_cell, search_error
+from pipeline.repo_names import search_name
 from pipeline.scan_orgs import QUARTER_RANGES, collection_tokens, resolve_period
 
 
@@ -86,7 +87,7 @@ def classify_searchability(repo: str) -> str:
     hit = _SEARCHABILITY.get(repo)
     if hit is not None:
         return hit
-    err = search_error(f"repo:{repo} is:pr")
+    err = search_error(f"repo:{search_name(repo)} is:pr")
     if err is None:
         verdict = "searchable"
     elif UNSEARCHABLE in err:
