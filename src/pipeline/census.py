@@ -73,6 +73,35 @@ def subwindows(rng: str, k: int) -> list[str]:
     return out
 
 
+PARTIAL_PAGE_TRIES = 3
+
+
+def _page_complete(page: dict) -> bool:
+    """False when GitHub nulled a PR, review or commit node. graphql_nodes
+    keeps partial data (a node-level error must not drop a whole window),
+    but a null node is a missing fact, not an empty one: caching it would
+    store a PR without one of its reviews or commits."""
+    for n in page.get("nodes") or []:
+        if not isinstance(n, dict):
+            return False
+        for conn in ("reviews", "commits"):
+            if any(x is None for x in (n.get(conn) or {}).get("nodes") or []):
+                return False
+    return True
+
+
+def _fetch_page(query: str, variables: dict) -> dict | None:
+    """One search page, re-requested while it comes back partial."""
+    for attempt in range(PARTIAL_PAGE_TRIES):
+        page = graphql_nodes(query, variables, ".data.search", expect=dict)
+        if page is None:
+            return None
+        if _page_complete(page):
+            return page
+        time.sleep(5 * (attempt + 1))
+    return None
+
+
 def _paginate(q: str, page_size: int) -> list | None:
     """Cursor-paginate one window up to the search API's 1,000-node cap."""
     query = PR_QUERY if page_size == PAGE_SIZE else \
@@ -81,7 +110,7 @@ def _paginate(q: str, page_size: int) -> list | None:
     cur = None
     for _ in range(-(-1000 // page_size)):
         variables = {"q": q, **({"cur": cur} if cur else {})}
-        page = graphql_nodes(query, variables, ".data.search", expect=dict)
+        page = _fetch_page(query, variables)
         if page is None:
             return None
         nodes.extend(n for n in page.get("nodes") or [])
