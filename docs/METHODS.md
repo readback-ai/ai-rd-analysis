@@ -11,7 +11,7 @@ organizations; this document is canonical. Results live in
 
 The study cutoff is **2026-09-30** (end of Q3-2026): the last PR-creation
 date of the frozen quarterly frame, which has five quarters — the Q1-2024
-baseline and Q4-2025..Q3-2026. (Until the 2026-12-05 revision the frame
+baseline and Q4-2025..Q3-2026. (Until the 2026-12-07 revision the frame
 ended at Q2-2026, cutoff 2026-06-30; Q3-2026 was promoted from the monthly
 extension to a headline quarter once its w8 windows had closed.)
 
@@ -31,7 +31,7 @@ admit or drop members (`regenerate.POPULATION_CUTOFF`).
   Q2-2026 fates finalized with the 2026-08-27 re-pull (stamp
   2026-08-27T17:40:17Z; §1c); Q3-2026 was collected month by month and
   all three months were re-pulled together once September's windows had
-  closed (2026-12-05 re-pull, stamp 2026-12-05T16:43:04Z), so every
+  closed (2026-12-07 re-pull, stamp 2026-12-07T13:40:16Z), so every
   quarter's fates are final.
 - **Q3-2026 cells are month-shaped**: the monthly runbook collected
   2026-07, 2026-08 and 2026-09 as month cells, and the quarter is read as
@@ -253,7 +253,7 @@ trusted, so brownout-poisoned empty caches self-heal on the next run.
    are ordinary booleans; `w8_mature` gates reporting) — trailing periods
    are PROVISIONAL and labeled; Q2-2026 finalized with the 2026-08-27
    re-pull (8 weeks past quarter end; runbook §1c) and Q3-2026 with the
-   2026-12-05 re-pull, so under the current stamp no frame quarter is
+   2026-12-07 re-pull, so under the current stamp no frame quarter is
    provisional — only incremental months past the frame can be. Corollary: mature
    PRs are immutable under as-of advances.
 2. **Matched-horizon-only fate comparisons**: "ever resolved" is a
@@ -715,7 +715,7 @@ content.
   skipped by the fate metrics (excluded, not miscounted); the 2026-08-01
   update moved the frontier to 2026-06-06 and the 2026-08-27 re-pull
   finalized every Q2 window (§1c). Q3-2026 was promoted to the frame
-  only after its windows closed (2026-12-05 re-pull), so no frame quarter
+  only after its windows closed (2026-12-07 re-pull), so no frame quarter
   is provisional under the current stamp.
 - **Repo-periods permanently inaccessible** — each waived explicitly in
   `inaccessible_repos.txt` (138 repos; the census manifest carries the

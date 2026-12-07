@@ -267,7 +267,7 @@ history; the report section title names the module. Highlights:
 1. All per-PR events — fates AND review submissions — at **8 weeks from
    creation** (w8), bounded by the as-of; mature PRs immutable under
    as-of advances. Q2-2026 was provisional until the 2026-08-27 re-pull;
-   Q3-2026 entered the frame already final (2026-12-05 re-pull).
+   Q3-2026 entered the frame already final (2026-12-07 re-pull).
 2. Fate comparisons only at **matched horizons**.
 3. Primary attention = **human** comments/kLOC (bot comments can never
    share a numerator with human comments).

@@ -23,10 +23,10 @@ The unit is the PULL REQUEST, censused per (repo, quarter):
   month cells, METHODS §0).
 - **Frame, as-of, and the w8 rule**: `detect.CUTOFF = 2026-09-30` is the
   FRAME end — the last PR-creation date in the study; it moves only when
-  a quarter is promoted into the frame (2026-06-30 until the 2026-12-05
+  a quarter is promoted into the frame (2026-06-30 until the 2026-12-07
   Q3 revision). `detect.AS_OF` is the DATA-COLLECTION stamp — the
   instant the census was last pulled, bumped at each re-pull (currently
-  `2026-12-05T16:43:04Z`, the 2026-09 monthly update that re-pulled all
+  `2026-12-07T13:40:16Z`, the 2026-09 monthly update that re-pulled all
   of Q3) — and governs w8
   maturity only. Per-PR outcomes are measured at **8 weeks from PR
   creation** (`PRClass.merged/rejected`, frozen convention §1d): a merge
@@ -45,7 +45,7 @@ The unit is the PULL REQUEST, censused per (repo, quarter):
   2026-08-25T23:59:59Z and the finalization re-pull ran on 2026-08-27
   (`AS_OF` 2026-08-27T17:40:17Z; `monthly_update 2026-08 --revise-only`,
   §1c), closing every Q2 window. Q3-2026's last window closed
-  2026-11-25T23:59:59Z and the 2026-12-05 re-pull collected all three of
+  2026-11-25T23:59:59Z and the 2026-12-07 re-pull collected all three of
   its months after that. Under the current stamp all
   frozen-quarter PRs are mature; only the registered incremental months
   carry provisional cells.
