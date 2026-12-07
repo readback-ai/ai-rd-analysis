@@ -76,30 +76,56 @@ def subwindows(rng: str, k: int) -> list[str]:
 PARTIAL_PAGE_TRIES = 3
 
 
+NESTED = ("reviews", "commits")
+
+
 def _page_complete(page: dict) -> bool:
     """False when GitHub nulled a PR, review or commit node. graphql_nodes
     keeps partial data (a node-level error must not drop a whole window),
-    but a null node is a missing fact, not an empty one: caching it would
-    store a PR without one of its reviews or commits."""
+    but a null node is a missing fact, not an empty one."""
     for n in page.get("nodes") or []:
         if not isinstance(n, dict):
             return False
-        for conn in ("reviews", "commits"):
+        for conn in NESTED:
             if any(x is None for x in (n.get(conn) or {}).get("nodes") or []):
                 return False
     return True
 
 
+def _strip_unreadable(page: dict) -> dict:
+    """Remove null review/commit nodes, counting them per PR under
+    `unreadable`. Used only once retries show the nulls are persistent:
+    GitHub fails some review objects on every GraphQL and REST request."""
+    for n in page.get("nodes") or []:
+        lost = {}
+        for conn in NESTED:
+            c = n.get(conn) or {}
+            sub = c.get("nodes") or []
+            kept = [x for x in sub if x is not None]
+            if len(kept) != len(sub):
+                lost[conn] = len(sub) - len(kept)
+                c["nodes"] = kept
+        if lost:
+            n["unreadable"] = lost
+    return page
+
+
 def _fetch_page(query: str, variables: dict) -> dict | None:
-    """One search page, re-requested while it comes back partial."""
+    """One search page, re-requested while it comes back partial. A null
+    PR node fails the page; review/commit nulls that survive every retry
+    are stripped and counted."""
+    page = None
     for attempt in range(PARTIAL_PAGE_TRIES):
         page = graphql_nodes(query, variables, ".data.search", expect=dict)
         if page is None:
             return None
         if _page_complete(page):
             return page
-        time.sleep(5 * (attempt + 1))
-    return None
+        if attempt + 1 < PARTIAL_PAGE_TRIES:
+            time.sleep(5 * (attempt + 1))
+    if any(not isinstance(n, dict) for n in page.get("nodes") or []):
+        return None
+    return _strip_unreadable(page)
 
 
 def _paginate(q: str, page_size: int) -> list | None:

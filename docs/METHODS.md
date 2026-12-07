@@ -741,6 +741,19 @@ content.
   `PaddlePaddle/PaddleFleet` (829): Q2→Q3 changes in pooled PR volume
   include that loss, while per-repo rates and contributor-weighted
   means are affected only through those repos' share of the weight.
+- **Renamed or transferred repos** keep their population name as their
+  identity. GitHub search does not follow renames, so the census,
+  precount and searchability probe query the current name from
+  `repo_renames.tsv` (five repos moved after June, e.g.
+  `ray-project/kuberay` → `kuberay-project/kuberay`). The org-level
+  branch-prefix scan (layer C) cannot follow a repo out of its org, so
+  the four repos transferred to new orgs contribute no layer-C counts
+  from their move onward.
+- **Unreadable reviews and commits.** GitHub fails some individual review
+  objects on every request (GraphQL INTERNAL on the node, REST 422 on the
+  PR's review list). The census retries such a page; nulls that survive
+  every retry are dropped and counted on the PR (`unreadable`), so a cell
+  never stores a null review or commit and the loss stays auditable.
 - **Branch-PR samples are first-page (created-desc) per org-quarter** — mild
   within-quarter recency bias.
 - **Insider classification** (authorAssociation) misses staff whose org

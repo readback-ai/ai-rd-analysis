@@ -115,26 +115,38 @@ def test_pull_cell_rejects_a_page_with_no_pageinfo(monkeypatch):
                              "2026-04-01..2026-04-30").exists()
 
 
-def test_pull_cell_rejects_a_page_with_null_nested_nodes(monkeypatch):
+def test_pull_cell_records_persistently_unreadable_reviews(monkeypatch):
     """Finding: GraphQL INTERNAL errors on `reviews.nodes[i]` come back as
     partial data with that review nulled; the page was cached as a finished
-    cell and the null review later crashed detect.split_reviews. A null PR,
-    review or commit node is a missing fact, so the page is retried and,
-    if it stays partial, the window fails and nothing is cached."""
+    cell and the null review later crashed detect.split_reviews. Some
+    review objects fail on every request and on REST too, so a page still
+    partial after its retries is kept with the null nodes removed and
+    their number recorded on the PR — never a null inside a cached cell."""
     partial = {"nodes": [{"number": 1,
                           "reviews": {"nodes": [None, {"state": "APPROVED"}]},
-                          "commits": {"nodes": []}}],
+                          "commits": {"nodes": [None]}}],
                "pageInfo": {"hasNextPage": False}}
-    monkeypatch.setattr(census, "graphql_nodes", lambda *a, **k: partial)
+    calls = []
+    monkeypatch.setattr(census, "graphql_nodes",
+                        lambda *a, **k: calls.append(1) or partial)
     rng = "2026-07-01..2026-07-31"
+    nodes, cached = pull_cell("o/r", rng)
+    assert len(calls) == census.PARTIAL_PAGE_TRIES
+    assert nodes == [{"number": 1,
+                      "reviews": {"nodes": [{"state": "APPROVED"}]},
+                      "commits": {"nodes": []},
+                      "unreadable": {"reviews": 1, "commits": 1}}]
+    assert json.loads(ghx.cell_path(census.STAGE, "o/r", rng)
+                      .read_text()) == nodes
+
+
+def test_pull_cell_rejects_a_page_with_a_null_pr(monkeypatch):
+    monkeypatch.setattr(census, "graphql_nodes",
+                        lambda *a, **k: {"nodes": [None],
+                                         "pageInfo": {"hasNextPage": False}})
+    rng = "2026-08-01..2026-08-31"
     assert pull_cell("o/r", rng) == (None, False)
     assert not ghx.cell_path(census.STAGE, "o/r", rng).exists()
-
-    for bad in ({"number": 2, "commits": {"nodes": [None]}}, None):
-        monkeypatch.setattr(census, "graphql_nodes",
-                            lambda *a, b=bad, **k:
-                            {"nodes": [b], "pageInfo": {"hasNextPage": False}})
-        assert pull_cell("o/r", "2026-08-01..2026-08-31") == (None, False)
 
 
 def test_pull_cell_retries_a_partial_page_until_complete(monkeypatch):
