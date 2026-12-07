@@ -718,7 +718,7 @@ content.
   only after its windows closed (2026-12-05 re-pull), so no frame quarter
   is provisional under the current stamp.
 - **Repo-periods permanently inaccessible** — each waived explicitly in
-  `inaccessible_repos.txt` (75 repos; the census manifest carries the
+  `inaccessible_repos.txt` (138 repos; the census manifest carries the
   current repo-period coverage). The list GROWS as repos are deleted or
   taken private mid-study: the 2026-08-27 June finalization added four
   (`agno-agi/agent-platform-railway`,
@@ -733,7 +733,14 @@ content.
   June-2026 PRs at last observation, and `huggingface/transformers-test-ci`
   is left with a June coverage gap (its June sub-window cells were wiped
   by the revision and cannot be re-pulled), which is why the repo-level
-  waiver — not a period-level one — is the honest treatment.
+  waiver — not a period-level one — is the honest treatment. The
+  2026-12 Q3 collection added 63 more (NOT_FOUND on GraphQL and REST,
+  owning orgs alive), so they have no Q3-2026 cells. Ten of them were
+  active, holding 3,717 Q2-2026 PRs between them, mostly
+  `truefoundry/models` (1,354), `microsoft/onnxruntime` (1,181) and
+  `PaddlePaddle/PaddleFleet` (829): Q2→Q3 changes in pooled PR volume
+  include that loss, while per-repo rates and contributor-weighted
+  means are affected only through those repos' share of the weight.
 - **Branch-PR samples are first-page (created-desc) per org-quarter** — mild
   within-quarter recency bias.
 - **Insider classification** (authorAssociation) misses staff whose org
