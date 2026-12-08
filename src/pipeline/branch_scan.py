@@ -27,6 +27,7 @@ from pathlib import Path
 
 from pipeline.detect import BRANCH_PREFIXES
 from pipeline.ghx import graphql_nodes, rest_count
+from pipeline.repo_names import search_name
 from pipeline.scan_orgs import QUARTER_RANGES
 
 BATCH = 25   # aliased search sub-queries per GraphQL call
@@ -42,7 +43,7 @@ def _scoped_cell_count(repos: list[str], prefix: str,
     total = 0
     for i in range(0, len(repos), BATCH):
         chunk = repos[i:i + BATCH]
-        parts = [f'a{j}: search(query:"repo:{r} is:pr head:{prefix} '
+        parts = [f'a{j}: search(query:"repo:{search_name(r)} is:pr head:{prefix} '
                  f'created:{rng}", type:ISSUE){{ issueCount }}'
                  for j, r in enumerate(chunk)]
         data = graphql_nodes("query{ " + " ".join(parts) + " }", {},

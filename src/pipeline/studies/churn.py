@@ -86,6 +86,7 @@ from pipeline.detect import AS_OF, _iso
 from pipeline.frame import PERIODS as FRAME_PERIODS
 from pipeline.frame import ai_contrast_eligible, study_frame
 from pipeline.ghx import _gh, graphql_nodes, rest_count
+from pipeline.repo_names import search_name
 from pipeline.scan_orgs import QUARTER_RANGES, resolve_period
 
 PERIODS = list(FRAME_PERIODS)
@@ -734,7 +735,7 @@ def search_issue_days(repo: str, rng: str, pace: float = 2.0,
     in `rng`. Search cannot page past SEARCH_CAP results, so an
     over-full range is bisected until each part fits. None = a query gave
     up; the caller must not record that as an empty cell."""
-    q = f"repo:{repo} is:issue label:{BUG_LABEL} created:{rng}"
+    q = f"repo:{search_name(repo)} is:issue label:{BUG_LABEL} created:{rng}"
     total = _search_count(q)
     if total is None:          # no count, or a count search that timed out
         return None
@@ -1193,7 +1194,8 @@ def pull_bugs(trimmed: dict[str, list], created: dict[str, list],
                 fp, len(cells))
 
     for i, s in enumerate(todo):
-        n = rest_count(f"repo:{s['repo']} is:issue label:{BUG_LABEL} "
+        n = rest_count(f"repo:{search_name(s['repo'])} is:issue "
+                       f"label:{BUG_LABEL} "
                        f"created:{s['rng']}", endpoint="search/issues")
         time.sleep(pace)
         if n is None:

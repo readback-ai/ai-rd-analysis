@@ -25,6 +25,7 @@ from pathlib import Path
 
 from pipeline.analyze import CENSUSED_QUARTERS
 from pipeline.ghx import graphql_nodes
+from pipeline.repo_names import search_name
 from pipeline.scan_orgs import QUARTER_RANGES
 
 DEFAULT_PERIODS = CENSUSED_QUARTERS[1:]   # the adoption-era quarters
@@ -77,7 +78,7 @@ def _repo_chunks(repos: list[str], budget: int = 180) -> list[list[str]]:
     cur: list[str] = []
     used = 0
     for r in repos:
-        cost = len("repo:") + len(r) + 1
+        cost = len("repo:") + len(search_name(r)) + 1
         if cur and used + cost > budget:
             chunks.append(cur)
             cur, used = [], 0
@@ -116,7 +117,7 @@ def sample_branch_prs(prefix: str, scan_path: Path, out_dir: Path,
         if keep is not None:
             nodes = []
             for chunk in _repo_chunks(sorted(keep)):
-                repos_q = " ".join(f"repo:{r}" for r in chunk)
+                repos_q = " ".join(f"repo:{search_name(r)}" for r in chunk)
                 got = graphql_nodes(
                     SEARCH_QUERY,
                     {"q": f"{repos_q} is:pr head:{prefix} created:{rng} "
@@ -128,6 +129,14 @@ def sample_branch_prs(prefix: str, scan_path: Path, out_dir: Path,
                 nodes.extend(got)
                 time.sleep(pace)
             if nodes is not None:
+                # Search reports a renamed repo under its current name;
+                # PRs are filtered and stored under the population name.
+                pop_name = {search_name(r): r for r in keep}
+                for p in nodes:
+                    repo = p.get("repository") or {}
+                    if repo.get("nameWithOwner") in pop_name:
+                        repo["nameWithOwner"] = pop_name[
+                            repo["nameWithOwner"]]
                 nodes = [p for p in nodes
                          if ((p.get("repository") or {})
                              .get("nameWithOwner") in keep)]
