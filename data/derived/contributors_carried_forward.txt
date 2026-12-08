@@ -58,7 +58,6 @@ huggingface/transformers-test-ci
 lancedb/docs
 microsoft/dstoolkit-mlops-databricks
 microsoft/onnxconverter-common
-microsoft/onnxruntime
 mistralai/platform-docs-public
 mozilla/mozaic-daily
 replicate/cog-flux

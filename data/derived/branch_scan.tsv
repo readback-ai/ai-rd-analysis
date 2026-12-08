@@ -6829,11 +6829,6 @@ meta-pytorch	Q3-2026	copilot/	2
 meta-pytorch	Q3-2026	cursor/	0
 meta-pytorch	Q3-2026	claude/	0
 meta-pytorch	Q3-2026	droid/	0
-microsoft	Q3-2026	codex/	105
-microsoft	Q3-2026	copilot/	147
-microsoft	Q3-2026	cursor/	2
-microsoft	Q3-2026	claude/	3
-microsoft	Q3-2026	droid/	0
 milvus-io	Q3-2026	codex/	164
 milvus-io	Q3-2026	copilot/	1
 milvus-io	Q3-2026	cursor/	0
@@ -7354,3 +7349,8 @@ zilliztech	Q3-2026	copilot/	0
 zilliztech	Q3-2026	cursor/	0
 zilliztech	Q3-2026	claude/	1
 zilliztech	Q3-2026	droid/	0
+microsoft	Q3-2026	copilot/	170
+microsoft	Q3-2026	cursor/	2
+microsoft	Q3-2026	droid/	0
+microsoft	Q3-2026	codex/	119
+microsoft	Q3-2026	claude/	4

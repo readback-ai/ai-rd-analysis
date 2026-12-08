@@ -1506,6 +1506,7 @@ microsoft/nn-Meter
 microsoft/nni
 microsoft/nnscaler
 microsoft/only_train_once
+microsoft/onnxruntime
 microsoft/openpai-runtime
 microsoft/orchestrated-value-mapping
 microsoft/oss-ai-summit

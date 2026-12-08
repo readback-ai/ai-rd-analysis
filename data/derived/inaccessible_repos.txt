@@ -90,7 +90,6 @@ microsoft/ai-agents-for-beginners
 microsoft/ai-dev-gallery
 microsoft/dstoolkit-mlops-databricks
 microsoft/onnxconverter-common
-microsoft/onnxruntime
 mistralai/platform-docs-public
 mozilla/bugbug
 mozilla/enterprise-admin-reference

@@ -49,9 +49,9 @@ admit or drop members (`regenerate.POPULATION_CUTOFF`).
   Q4-2025..Q3-2026 (≥5 commits, bots excluded) from GitHub's weekly
   contributor statistics (`repo_contributors_window.csv`, re-pulled
   2026-12-05 for the extended window); the all-time variant is retained
-  only as a sensitivity file. 72 population repos returned 404 at that
-  re-pull (deleted or made private since collection, among them
-  microsoft/onnxruntime); their weight is carried forward from the
+  only as a sensitivity file. 71 population repos returned 404 at that
+  re-pull and still did on 2026-12-08 (deleted or made private since
+  collection); their weight is carried forward from the
   Q4-2025..Q2-2026 pull (`contributors_carried_forward.txt`) rather than
   falling to the 1.0 default.
 - **Endpoints**: every then-vs-now comparison (persistent authors, the
@@ -718,7 +718,7 @@ content.
   only after its windows closed (2026-12-07 re-pull), so no frame quarter
   is provisional under the current stamp.
 - **Repo-periods permanently inaccessible** — each waived explicitly in
-  `inaccessible_repos.txt` (138 repos; the census manifest carries the
+  `inaccessible_repos.txt` (137 repos; the census manifest carries the
   current repo-period coverage). The list GROWS as repos are deleted or
   taken private mid-study: the 2026-08-27 June finalization added four
   (`agno-agi/agent-platform-railway`,
@@ -734,26 +734,37 @@ content.
   is left with a June coverage gap (its June sub-window cells were wiped
   by the revision and cannot be re-pulled), which is why the repo-level
   waiver — not a period-level one — is the honest treatment. The
-  2026-12 Q3 collection added 63 more (NOT_FOUND on GraphQL and REST,
-  owning orgs alive), so they have no Q3-2026 cells. Ten of them were
-  active, holding 3,717 Q2-2026 PRs between them, mostly
-  `truefoundry/models` (1,354), `microsoft/onnxruntime` (1,181) and
+  2026-12 Q3 collection added 62 more (NOT_FOUND on GraphQL and REST,
+  owning orgs alive, still NOT_FOUND on 2026-12-08), so they have no
+  Q3-2026 cells. A NOT_FOUND can be temporary: `microsoft/onnxruntime`
+  answered NOT_FOUND on 2026-12-05..07 and was public again on 2026-12-08,
+  so it was collected rather than waived. Nine of the 62 were
+  active, holding 2,536 Q2-2026 PRs between them, mostly
+  `truefoundry/models` (1,354) and
   `PaddlePaddle/PaddleFleet` (829): Q2→Q3 changes in pooled PR volume
   include that loss, while per-repo rates and contributor-weighted
   means are affected only through those repos' share of the weight.
 - **Renamed or transferred repos** keep their population name as their
   identity. GitHub search does not follow renames, so the census,
   precount and searchability probe query the current name from
-  `repo_renames.tsv` (five repos moved after June, e.g.
-  `ray-project/kuberay` → `kuberay-project/kuberay`). The org-level
-  branch-prefix scan (layer C) cannot follow a repo out of its org, so
-  the four repos transferred to new orgs contribute no layer-C counts
-  from their move onward.
+  `repo_renames.tsv` (70 population repos, 65 of them collectable, e.g.
+  `ray-project/kuberay` → `kuberay-project/kuberay`). The same mapping
+  applies to the per-repo layer-C scan of repo-scoped orgs, the scoped
+  branch-PR samples and the churn bug searches. It matters most for
+  GraphQL search, which answers a stale `repo:` name with a zero count
+  and no error, so an unmapped rename reads as a quiet repo rather than a
+  failure. The org-level branch-prefix scan (layer C) of full-scope orgs
+  cannot follow a repo out of its org, so the 23 collectable repos
+  transferred out of a full-scope org (e.g. eight NVIDIA repos to
+  `dsx-ai-factory`, five ComposioHQ repos to `composio-community`)
+  contribute no layer-C counts from their move onward.
 - **Unreadable reviews and commits.** GitHub fails some individual review
   objects on every request (GraphQL INTERNAL on the node, REST 422 on the
   PR's review list). The census retries such a page; nulls that survive
   every retry are dropped and counted on the PR (`unreadable`), so a cell
   never stores a null review or commit and the loss stays auditable.
+  At the 2026-12-07 stamp: 21 reviews on 16 September-2026 PRs in
+  `vllm-project/vllm-omni` and `vllm-project/vime`; no other cell.
 - **Branch-PR samples are first-page (created-desc) per org-quarter** — mild
   within-quarter recency bias.
 - **Insider classification** (authorAssociation) misses staff whose org
