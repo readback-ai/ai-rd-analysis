@@ -343,6 +343,11 @@ prefixes of the population files, repo count, and cell-coverage numbers
   reports the frozen numerator and flags a moved live frame. Every cell
   carries the version of the collector that fetched it and is reused
   only under that version, so a fix to the fetch re-pulls the artifact.
+  Two sampled repos were deleted before the 2026-12-07 stamp
+  (`truefoundry/models`, `PaddlePaddle/PaddleFleet`): issue search no
+  longer reaches them, so their bug-count and bug-date cells are missing
+  for every period (missing, never zeroed) and they drop out of the bug
+  tables.
 
 ## 6b. Complete census vs. sampled studies
 
