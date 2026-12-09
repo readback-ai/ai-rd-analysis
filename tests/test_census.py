@@ -276,6 +276,41 @@ def test_deficit_triggers_self_heal_repull(monkeypatch, capsys):
     assert n == 102 and "HEAL" in capsys.readouterr().err
 
 
+def test_self_heal_never_replaces_cells_with_a_smaller_pull(monkeypatch):
+    """Finding: the Q3-2026 regeneration re-checked finalized Q2 cells for
+    repos whose PRs GitHub has since deleted; the self-heal unlinked the
+    cached cells and re-pulled fewer PRs, destroying the only record of
+    the deleted ones (e.g. PaddlePaddle/PaddleFormers 423 -> 57)."""
+    rng = QUARTER_RANGES["Q1-2026"]
+    cell = ghx.cell_path(census.STAGE, "o/r", rng)
+    cached = [{"number": i} for i in range(30)]
+    cell.write_text(json.dumps(cached))
+    ghx.cell_path("precount", "o/r", "Q1-2026").write_text(
+        json.dumps({"total": 40}))
+    monkeypatch.setattr(
+        census, "graphql_nodes",
+        lambda q, v, p, expect: {"nodes": [{"number": 1}, {"number": 2}],
+                                 "pageInfo": {"hasNextPage": False}})
+    assert census_repo_period("o/r", "Q1-2026", k=10) is None
+    assert json.loads(cell.read_text()) == cached
+
+
+def test_self_heal_keeps_a_more_complete_repull(monkeypatch):
+    """Finding (same as above): restoring the cached cells must not undo a
+    re-pull that recovered MORE PRs than the cache held."""
+    rng = QUARTER_RANGES["Q1-2026"]
+    cell = ghx.cell_path(census.STAGE, "o/r", rng)
+    cell.write_text(json.dumps([{"number": i} for i in range(5)]))
+    ghx.cell_path("precount", "o/r", "Q1-2026").write_text(
+        json.dumps({"total": 40}))
+    monkeypatch.setattr(
+        census, "graphql_nodes",
+        lambda q, v, p, expect: {"nodes": [{"number": i} for i in range(39)],
+                                 "pageInfo": {"hasNextPage": False}})
+    assert census_repo_period("o/r", "Q1-2026", k=10) == 39
+    assert len(json.loads(cell.read_text())) == 39
+
+
 def test_small_absolute_deficit_tolerated_as_precount_drift(monkeypatch):
     """PRs deleted after the precount snapshot leave permanent 1-3 PR gaps;
     those must not fail a 54-PR quarter forever."""

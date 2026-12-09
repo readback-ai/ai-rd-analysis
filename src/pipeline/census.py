@@ -208,6 +208,24 @@ def _direct_collect(repo: str, period: str) -> int | None:
     return written.get(period)
 
 
+def _distinct_prs(bodies) -> int:
+    """PRs across cached cell bodies, counted once each (a stale
+    full-range cell overlaps its sub-windows)."""
+    seen: set = set()
+    loose = 0
+    for body in bodies:
+        try:
+            nodes = json.loads(body)
+        except ValueError:
+            continue
+        for node in nodes if isinstance(nodes, list) else []:
+            if isinstance(node, dict) and "number" in node:
+                seen.add(node["number"])
+            else:
+                loose += 1
+    return len(seen) + loose
+
+
 def census_repo_period(repo: str, period: str, k: int) -> int | None:
     """k is a FLOOR on sub-windows; the actual count adapts to the repo's
     PR volume (ceil(total/45) with 10% headroom, capped at one window per
@@ -252,6 +270,7 @@ def census_repo_period(repo: str, period: str, k: int) -> int | None:
         return len(cached)
     k = max(k, -(-total * 11 // (10 * (PAGE_SIZE - 5))))   # ceil w/ headroom
     ranges = [rng] if total <= PAGE_SIZE else subwindows(rng, k)
+    saved: dict[Path, bytes] = {}
     for attempt in (0, 1):
         n = 0
         failed = False
@@ -271,16 +290,30 @@ def census_repo_period(repo: str, period: str, k: int) -> int | None:
             # SELF-HEAL: cached cells can be silently incomplete (search
             # brownouts return 200 with empty results, which cache as valid
             # empties). Invalidate this period's cells and re-pull once
-            # before declaring failure.
+            # before declaring failure. The invalidated cells are held in
+            # memory: PRs deleted upstream since collection exist only in
+            # the cache, so a re-pull that comes back smaller must not
+            # replace it.
             print(f"HEAL {repo} {period}: collected {n}/{total}; "
                   f"invalidating {len(ranges)} cells and re-pulling",
                   file=sys.stderr, flush=True)
             for r in {*ranges, rng}:      # incl. stale full-range cell
                 p = cell_path(STAGE, repo, r)
                 if p.exists():
+                    saved[p] = p.read_bytes()
                     p.unlink()
             time.sleep(60)   # brownouts are minutes-scale; an immediate
                              # re-pull would likely hit the same one
+    if saved and (failed or n < _distinct_prs(saved.values())):
+        print(f"RESTORE {repo} {period}: re-pull smaller than the cache; "
+              f"keeping the {len(saved)} cached cells",
+              file=sys.stderr, flush=True)
+        for r in ranges:
+            p = cell_path(STAGE, repo, r)
+            if p.exists() and p not in saved:
+                p.unlink()
+        for p, body in saved.items():
+            p.write_bytes(body)
     reason = "window pull failed" if failed else "count deficit"
     print(f"FAIL {repo} {period}: collected {n}/{total} PRs with "
           f"{len(ranges)} sub-windows after a fresh re-pull ({reason})",
