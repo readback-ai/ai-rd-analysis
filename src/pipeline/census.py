@@ -28,7 +28,9 @@ import time
 from datetime import date, timedelta
 from pathlib import Path
 
-from pipeline.ghx import cell_path, graphql_nodes, read_cell
+from pipeline.ghx import (cell_path, decode_cell_stem, graphql_nodes, raw_dir,
+                          read_cell)
+from pipeline.partial_losses import is_partial_loss
 from pipeline.precount import (confirm_zero_precount, ensure_precount,
                                write_precount)
 from pipeline.repo_names import search_name
@@ -226,6 +228,18 @@ def _distinct_prs(bodies) -> int:
     return len(seen) + loose
 
 
+def _stored_prs(repo: str, rng: str) -> int:
+    """Distinct PRs created in `rng` across every stored cell of `repo`,
+    whatever window shape the cells were collected in."""
+    start, end = rng.split("..")
+    bodies = []
+    for p in raw_dir(STAGE).glob(f"{repo.replace('/', '~')}@*.json"):
+        parts = decode_cell_stem(p.stem)
+        if len(parts) == 2 and start <= parts[1].split("..")[0] <= end:
+            bodies.append(p.read_bytes())
+    return _distinct_prs(bodies)
+
+
 def census_repo_period(repo: str, period: str, k: int) -> int | None:
     """k is a FLOOR on sub-windows; the actual count adapts to the repo's
     PR volume (ceil(total/45) with 10% headroom, capped at one window per
@@ -234,6 +248,9 @@ def census_repo_period(repo: str, period: str, k: int) -> int | None:
     FAILS — an incomplete census must be visible, not a warning
     (external review finding 4)."""
     rng = resolve_period(period)
+    if is_partial_loss(repo, period):
+        # documented loss: the stored cells are final (pipeline.partial_losses)
+        return _stored_prs(repo, rng)
     total = ensure_precount(repo, period)   # cached, or queried+cache-written
     if total is None:
         return _direct_collect(repo, period) \

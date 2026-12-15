@@ -228,8 +228,14 @@ def coverage_check(repos_file: Path) -> dict:
         raise SystemExit(f"census coverage incomplete: {len(missing)} "
                          f"repo-periods missing and not documented "
                          f"inaccessible, e.g. {missing[:5]}")
+    from pipeline.partial_losses import partial_losses
+    losses = {key: v for key, v in partial_losses().items()
+              if key[0] in repos and key[1] in CENSUSED_QUARTERS}
     return {"repo_periods": total, "covered": covered, "waived": waived,
-            "documented_inaccessible_repos": len(skip)}
+            "documented_inaccessible_repos": len(skip),
+            "partial_loss_repo_periods": len(losses),
+            "partial_loss_prs": sum(max(v["precount"] - v["retained"], 0)
+                                    for v in losses.values())}
 
 
 def stage_f(repos_file: Path) -> None:
@@ -256,7 +262,17 @@ def stage_f(repos_file: Path) -> None:
           flush=True)
 
 
+def backup_store() -> None:
+    """Snapshot the data store before any stage can delete or overwrite a
+    cell (scripts/backup_store.sh); a failed snapshot stops the run."""
+    print("=== backup: data store snapshot ===", flush=True)
+    r = subprocess.run(["scripts/backup_store.sh", "regenerate"])
+    if r.returncode != 0:
+        raise SystemExit("data store backup failed; nothing was regenerated")
+
+
 if __name__ == "__main__":
+    backup_store()
     for _round in range(3):            # fixed-point loop on the population
         stage_a()
         repos = stage_b()

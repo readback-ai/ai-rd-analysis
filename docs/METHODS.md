@@ -765,6 +765,24 @@ content.
   never stores a null review or commit and the loss stays auditable.
   At the 2026-12-07 stamp: 21 reviews on 16 September-2026 PRs in
   `vllm-project/vllm-omni` and `vllm-project/vime`; no other cell.
+- **Q2-2026 partial losses (504 PRs, 15 repo-periods).** The 2026-12-08
+  regeneration re-checked the finalized Q2-2026 cells against their
+  August counts. Where GitHub had since deleted PRs, the census self-heal
+  discarded the cached cells and re-pulled fewer PRs, and the store's
+  copies of the deleted PRs were lost (no backup predated the run). Five
+  repos account for nearly all of it: `PaddlePaddle/PaddleFormers`
+  (544 → 358 PRs), `spiceai/docs` (424 → 300), `langchain-ai/open-swe`
+  (492 → 425; GitHub now lists no PRs for it at all), `microsoft/autogen`
+  (191 → 131) and `cactus-compute/cactus` (178 → 128). Ten more lost 0–7
+  each. The surviving PRs keep counting. The 15 repo-periods are listed in
+  `partial_losses.tsv` with collected and retained counts. The census
+  treats their stored cells as final, and the census manifest reports
+  `partial_loss_repo_periods` and `partial_loss_prs`. Q2-2026 figures on
+  this branch therefore differ slightly from the published ones. Those
+  were computed on the complete Q2 data, and `main` keeps them frozen. The
+  self-heal now restores the cached cells whenever a re-pull comes back
+  smaller, and `scripts/backup_store.sh` snapshots the store before every
+  regeneration and monthly update.
 - **Branch-PR samples are first-page (created-desc) per org-quarter** — mild
   within-quarter recency bias.
 - **Insider classification** (authorAssociation) misses staff whose org

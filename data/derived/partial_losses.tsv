@@ -1,0 +1,23 @@
+# Repo-periods whose stored cells hold fewer PRs than were collected
+# (pipeline.partial_losses): the PRs were deleted on GitHub, and the store's
+# copies were lost when the 2026-12-08 regeneration re-pulled these
+# finalized Q2-2026 cells. The census treats the stored cells as final.
+# precount = PRs collected (2026-08 finalization); retained = distinct PRs
+# still stored. A repo-period with retained >= precount lost no PR overall
+# (its month cells still hold them) but cannot pass the quarter re-check.
+# repo	period	precount	retained
+NVIDIA-NeMo/Run	Q2-2026	73	73
+NVIDIA-NeMo/Speech	Q2-2026	241	241
+NVIDIA/cosmos-framework	Q2-2026	57	57
+NVIDIA/cutlass	Q2-2026	130	129
+NVIDIA/warp	Q2-2026	107	106
+PaddlePaddle/PaddleFormers	Q2-2026	544	358
+PrimeIntellect-ai/community-environments	Q2-2026	200	193
+anthropics/buffa	Q2-2026	179	181
+cactus-compute/cactus	Q2-2026	178	128
+intel/auto-round	Q2-2026	200	194
+langchain-ai/langgraph	Q2-2026	680	678
+langchain-ai/open-swe	Q2-2026	492	425
+microsoft/autogen	Q2-2026	191	131
+spiceai/docs	Q2-2026	424	300
+topoteretes/cognee-integrations	Q2-2026	124	124

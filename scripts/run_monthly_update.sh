@@ -61,6 +61,10 @@ EOF
     sleep "$SECS"
 fi
 
+# The update wipes and re-collects cells, so the store is snapshotted
+# first (scripts/backup_store.sh); a failed snapshot stops the run.
+scripts/backup_store.sh monthly-update 2>&1 | tee -a "$LOG"
+
 DETECT=src/pipeline/detect.py
 BACKUP=""
 
