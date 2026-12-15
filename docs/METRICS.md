@@ -69,7 +69,7 @@ The unit is the PULL REQUEST, censused per (repo, quarter):
 |---|---|---|
 | `marker_tools` (layer A) | any commit in the PR carries a tool marker: Claude (`noreply@anthropic.com` co-author / "Generated with [Claude Code]" footer), Cursor (`cursoragent@cursor.com`), aider trailer, Codex (`codex@openai.com` author or `chatgpt-codex-connector` committer) | commit-forensic, strongest evidence; floors — squash strips trailers; only first 12 commits fetched |
 | `agent_author` (layer B) | PR author is a Bot-typed account in `AGENT_PR_AUTHORS` (copilot-swe-agent, devin-ai-integration, cursor, google-labs-jules, codegen-sh, amazon-q-developer, factory-droid, claude) | the author IS the tool; no trailer needed |
-| `branch_tool` (layer C) | head branch matches an agent prefix: `codex/`, `copilot/`, `cursor/`, `claude/`, `droid/` (weak, added 2026-07-17) | PR-level attribution only; measured precision per prefix in METHODS §2 (codex/copilot ~95%+; cursor/claude/droid indeterminates are the study's only potential overcount, bounded at 0.05pp CW / 0.11pp pooled on the Q2-2026 headline — report section 9); all-github-actions-committed branches excluded as measured FPs; requires census-v2 cells |
+| `branch_tool` (layer C) | head branch matches an agent prefix: `codex/`, `copilot/`, `cursor/`, `claude/`, `droid/` (weak, added 2026-07-17) | PR-level attribution only; measured precision per prefix in METHODS §2 (codex/copilot ~95%+; cursor/claude/droid indeterminates are the study's only potential overcount, bounded at 0.09pp CW on the Q3-2026 headline (0.10pp on Q2-2026) — report section 9); all-github-actions-committed branches excluded as measured FPs; requires census-v2 cells |
 | **`ai_involved`** | **A ∪ B ∪ C — the PRIMARY metric** | an explicit lower bound on true AI involvement |
 | `merged` | merged WITHIN 8 WEEKS of creation (frozen censoring rule; METHODS §1d); events past the frame-end CUTOFF count if inside the window | `merged_ever` = merged at ANY observed time (no window, no cap) — differs from `merged` exactly on >56-day merges; fate metrics are None on w8-immature PRs |
 | `rejected` | closed unmerged within 8 weeks | limbo = w8-mature, neither |
@@ -158,7 +158,7 @@ argument — one section = one module invocation):
    CIs). Rendered as `artifacts/ai_usage.png`.
 3. **Figure 3: Merged LOC per core contributor** (`paper_tables --table
    core`) — CW merged (w8) kLOC per insider author + baseline multiple
-   (×2.96 by Q2-2026). Rendered as `core_loc.png`.
+   (×2.81 by Q2-2026, ×4.50 by Q3-2026). Rendered as `core_loc.png`.
 4. **Layered decomposition** (`pipeline.studies.layers`) — pooled
    disjoint shares: B-agent > A-marker > C-branch-only, plus union
    (exact per-PR; replaced `pipeline.integrate`'s sampled blending,
@@ -171,8 +171,8 @@ argument — one section = one module invocation):
 8. **Reviewer profile of merged PRs** (`--table reviewers`) — human-only /
    AI-only / both / neither, per slice.
 9. **Two-sided bound** (`--table bounds`) — headline with/without
-   weak-prefix (cursor/, claude/, droid/) indeterminates; 0.05pp at the
-   Q2-2026 headline.
+   weak-prefix (cursor/, claude/, droid/) indeterminates; 0.09pp at the
+   Q3-2026 headline.
 10. **Involvement sensitivity to bot-authored PRs** (`--table botcheck`,
     added 2026-07-28) — three `ai_involved` variants on one shared repo
     set: published (profile `all`), no-dilution (non-AI bot PRs dropped,
@@ -322,7 +322,8 @@ prefixes of the population files, repo count, and cell-coverage numbers
   behavioral studies behind the working log (sampled, seeded); re-derive on
   the final population before citing.
 - `data/derived/branch_sample_classifications.tsv` — minimized (identity-free)
-  per-PR classifications of the branch-prefix samples.
+  per-PR classifications of the branch-prefix samples (drawn through
+  Q2-2026; not redrawn for Q3-2026).
 - `data/derived/churn_sample_v1.jsonl` — the churn pilot's balanced 0.1%
   per-file sample (generated-content sensitivity);
   `churn_incidents_v1.jsonl` — bug-labeled issue counts per sampled

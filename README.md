@@ -3,8 +3,17 @@
 An empirical study of how the organizations building AI use AI to build
 software — measured from public GitHub metadata over 224 leading AI
 organizations (179 full-org + 45 repo-scoped; 2,135 repositories) across
-four quarters: Q1-2024 baseline, Q4-2025, Q1-2026, Q2-2026. **Study cutoff: 2026-06-30** — the frozen quarterly frame's last
-PR-creation date. Outcome events inside a PR's 8-week window count even
+five quarters: Q1-2024 baseline, Q4-2025, Q1-2026, Q2-2026, Q3-2026.
+**Study cutoff: 2026-09-30** — the quarterly frame's last PR-creation
+date; the population stays frozen at 2026-06-30.
+
+> **Branch `q3-2026-update`** extends the study through Q3-2026 and is
+> never merged into `main`. The paper cites the Q2-2026 results on `main`
+> (`artifacts/frozen/q2-2026/`, tag `q2-2026-complete-results`); Q2
+> figures on this branch differ slightly because 504 Q2 PRs that GitHub
+> has since deleted are no longer in the store (METHODS §1).
+
+ Outcome events inside a PR's 8-week window count even
 when they fall after the cutoff, and the monthly extensions (METHODS
 §1c) collect PRs created in later months; classification metadata is
 pinned as close to the cutoff as the API allows (see METHODS §0).
@@ -15,7 +24,7 @@ We construct a population of leading AI organizations from third-party
 sources (LF AI & Data landscape, Hugging Face hub rankings, GitHub AI topics,
 TechCrunch's 2025 $100M+ AI funding list), enumerate their public
 repositories with detectable AI-tool activity, and census pull requests in
-four quarters spanning the agentic-coding transition. AI involvement is
+five quarters spanning the agentic-coding transition. AI involvement is
 detected in three independent layers: commit-forensic markers (co-author
 trailers, generation footers, tool author/committer identities incl. a
 committer-identity audit), agent bot authorship, and agent branch-naming
@@ -23,25 +32,27 @@ conventions; all per-PR events (merges, closes, reviews) follow an 8-week
 window from PR creation, so mature classifications are immutable under
 data refreshes. Findings (contributor-weighted unless noted): the primary
 metric is AI INVOLVEMENT — the union of the three layers per PR — which
-rose from 0% (Q1-2024) to 16.9% [14.9,18.7] of submitted PRs by Q2-2026
-(pooled 17.1%; commit markers alone 13.8%); AI-involved PRs carry 22.4%
-of submitted and 17.0% of merged LOC. A balanced-panel sensitivity
-(15.6%) shows the growth is adoption, not cohort composition; the single
-potential overcount (weak branch prefixes) is bounded two-sided at
-0.11pp. Adoption is led by private companies (21.2%) over public (13.2%)
-and community (12.3%). Volume: merged LOC per core contributor grew
-×2.96 (6.5 → 19.1 kLOC/quarter, CW), driven entirely by AI-adopting
-authors — non-adopters stayed flat — with event-time analysis showing a
-discontinuity at each author's first AI evidence on a flat pre-trend,
-in both their AI-marked AND unmarked output (the undetected-usage
-signature). A new production mode emerged: ~43 "fleet operator" accounts
-merging 300–4,400 PRs/quarter (~531 kLOC/author-quarter cohort mean by
-Q2-2026), roughly half unmarked, isolated as their own cohort. Review:
-human attention per merged line fell ~53% (insiders −61%) while
-human-review coverage of merged PRs held (~69–75%) and responsiveness to
-explicit human review asks stayed flat (79.7% → 80.9%; the unweighted
-share of an equal-probability sample, fleet-excluded, clean lane) with
-post-ask LOC share rising 44% → 51% (HT-weighted, PPS-by-LOC sample).
+rose from 0% (Q1-2024) to 17.0% [15.2,18.7] of submitted PRs by Q2-2026
+and 20.2% [18.3,22.1] by Q3-2026 (pooled 19.6%; commit markers alone
+15.1%); AI-involved PRs carry 26.1% of submitted and 25.1% of merged LOC.
+A balanced-panel sensitivity (19.3%) shows the growth is adoption, not
+cohort composition; the single potential overcount (weak branch
+prefixes) is bounded two-sided at 0.09pp. Adoption is led by private
+companies (24.3%) over community (18.6%) and public (14.1%). Volume:
+merged LOC per core contributor grew ×4.50 (7.1 → 31.7 kLOC/quarter, CW;
+×2.81 through Q2). Through Q2 the growth came entirely from AI-adopting
+authors while non-adopters stayed flat; in Q3 non-adopters' output also
+rose (6.2 → 12.1 kLOC), consistent with undetected usage or a general
+Q3 effect. Event-time analysis shows a discontinuity at each author's
+first AI evidence on a flat pre-trend, in both their AI-marked AND
+unmarked output (the undetected-usage signature). A new production mode
+emerged: 52 "fleet operator" accounts merging ≥300 PRs/quarter (~542
+kLOC/author cohort mean in Q3-2026), mostly unmarked, isolated as their
+own cohort. Review: human attention per merged line fell 64% (insiders
+−68%) while human-review coverage of merged PRs held (~69–74%) and
+responsiveness to explicit human review asks shows no trend (75–84%
+across quarters; the unweighted share of an equal-probability sample,
+fleet-excluded, clean lane), with AI-involved PRs responding at parity.
 All rates are floors: squash-merge strips markers, and default local CLI
 usage is structurally undetectable.
 

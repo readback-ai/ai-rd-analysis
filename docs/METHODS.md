@@ -363,7 +363,8 @@ CONDITIONED on the agent-named branch; these precision figures measure
 exactly that combination. One false-positive class was MEASURED and is
 EXCLUDED from detection: branches named after the product but committed
 entirely by github-actions[bot] (CI canaries; 18.4% of C-only claude/
-samples). The remainder (cursor/ 51%, claude/ 39%) is INDETERMINATE:
+samples; these precision samples were drawn from Q1-2024..Q2-2026 and
+were not redrawn for Q3-2026). The remainder (cursor/ 51%, claude/ 39%) is INDETERMINATE:
 user-pushed commits on a prefix branch are consistent both with an agent
 branch continued locally (true positive) and a human-named branch (false
 positive); the Q1-2024 zero shows no pre-product baseline of such naming,
@@ -703,7 +704,8 @@ notebooks): generated share of merged LOC is **18.3% (Q1-2024) -> 8.5% ->
 Excluding generated content, merged-volume growth is marginally LARGER
 (x4.2 vs x4.1) and the attention decline is unchanged (-56% vs -57%).
 The volume and attention series are therefore not artifacts of generated
-content.
+content. This sample covers Q1-2024..Q2-2026 only and was not extended to
+Q3-2026; the multiples above are the Q2-frame values.
 
 ## 6. Known limitations
 
