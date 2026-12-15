@@ -1,29 +1,31 @@
 panel,panel_label,series,series_label,x,x_label,value,lo,hi
-core_loc,kLOC per insider contributor / month,sub_kloc,submitted kLOC / insider contributor,0.0,2024-01,3.775471449694968,2.625594433918171,5.3316805606374125
-core_loc,kLOC per insider contributor / month,sub_kloc,submitted kLOC / insider contributor,1.0,2024-02,3.7289006054968845,2.6836313464090913,5.130752157564117
-core_loc,kLOC per insider contributor / month,sub_kloc,submitted kLOC / insider contributor,2.0,2024-03,6.292781643601154,3.4325022284034885,9.730911410254658
-core_loc,kLOC per insider contributor / month,sub_kloc,submitted kLOC / insider contributor,3.0,2025-10,7.912612210600201,4.475895268164849,13.739001419528766
-core_loc,kLOC per insider contributor / month,sub_kloc,submitted kLOC / insider contributor,4.0,2025-11,6.482833783220434,3.8289803762013217,11.295953299452245
-core_loc,kLOC per insider contributor / month,sub_kloc,submitted kLOC / insider contributor,5.0,2025-12,5.468861289894879,4.098266457810536,7.152050012967504
-core_loc,kLOC per insider contributor / month,sub_kloc,submitted kLOC / insider contributor,6.0,2026-01,6.538359649146802,4.912509312221479,8.711897087187015
-core_loc,kLOC per insider contributor / month,sub_kloc,submitted kLOC / insider contributor,7.0,2026-02,7.859584801226675,5.520592217903561,10.937362690628094
-core_loc,kLOC per insider contributor / month,sub_kloc,submitted kLOC / insider contributor,8.0,2026-03,9.403804863578976,7.4761068798316,11.736485868537473
-core_loc,kLOC per insider contributor / month,sub_kloc,submitted kLOC / insider contributor,9.0,2026-04,11.335346660505019,8.166581059473755,15.63510624199961
-core_loc,kLOC per insider contributor / month,sub_kloc,submitted kLOC / insider contributor,10.0,2026-05,10.515248240985736,8.06841414051932,13.426868378459472
-core_loc,kLOC per insider contributor / month,sub_kloc,submitted kLOC / insider contributor,11.0,2026-06,10.275030514037812,7.900909592679841,13.056812525902552
-core_loc,kLOC per insider contributor / month,sub_kloc,submitted kLOC / insider contributor,12.0,2026-07,13.408600342682558,9.984133220507863,16.83642848351673
-core_loc,kLOC per insider contributor / month,sub_kloc,submitted kLOC / insider contributor,13.0,2026-08,13.675118423618208,10.252876068133236,17.734790822270533
-core_loc,kLOC per insider contributor / month,kloc,merged kLOC / insider contributor (w8),0.0,2024-01,2.8306712806302743,1.7875806436900303,4.415111551004424
-core_loc,kLOC per insider contributor / month,kloc,merged kLOC / insider contributor (w8),1.0,2024-02,2.791784484709872,1.7855781235336534,4.091170744285705
-core_loc,kLOC per insider contributor / month,kloc,merged kLOC / insider contributor (w8),2.0,2024-03,4.091333735961323,2.3121276487745264,6.336490435640841
-core_loc,kLOC per insider contributor / month,kloc,merged kLOC / insider contributor (w8),3.0,2025-10,5.238487998114185,2.9729177751616844,9.513071715741344
-core_loc,kLOC per insider contributor / month,kloc,merged kLOC / insider contributor (w8),4.0,2025-11,5.0312683792443655,2.6387166242978544,9.439765820462668
-core_loc,kLOC per insider contributor / month,kloc,merged kLOC / insider contributor (w8),5.0,2025-12,3.6920310970303607,2.7869179354003557,4.716199980449258
-core_loc,kLOC per insider contributor / month,kloc,merged kLOC / insider contributor (w8),6.0,2026-01,4.5054194023482665,3.3041371504184296,6.279987266085391
-core_loc,kLOC per insider contributor / month,kloc,merged kLOC / insider contributor (w8),7.0,2026-02,4.829228487363428,3.4805718494469877,6.635208317014816
-core_loc,kLOC per insider contributor / month,kloc,merged kLOC / insider contributor (w8),8.0,2026-03,6.262552568615287,4.731458528713438,8.047865350953048
-core_loc,kLOC per insider contributor / month,kloc,merged kLOC / insider contributor (w8),9.0,2026-04,7.562098035230901,5.08568759791413,11.04796984874442
-core_loc,kLOC per insider contributor / month,kloc,merged kLOC / insider contributor (w8),10.0,2026-05,7.425525655233608,5.531434441680683,9.805376435368457
-core_loc,kLOC per insider contributor / month,kloc,merged kLOC / insider contributor (w8),11.0,2026-06,7.261363263474674,5.40857580984274,9.494063804348814
-core_loc,kLOC per insider contributor / month,kloc,merged kLOC / insider contributor (w8),12.0,2026-07,9.279362583931068,6.597667664446058,12.637741284512858
-core_loc,kLOC per insider contributor / month,kloc,merged kLOC / insider contributor (w8),13.0,2026-08,8.531965403986707,6.098373550576609,11.049188740387399
+core_loc,kLOC per insider contributor / month,sub_kloc,submitted kLOC / insider contributor,0.0,2024-01,4.206994327399383,2.7033940272542005,6.255366897106149
+core_loc,kLOC per insider contributor / month,sub_kloc,submitted kLOC / insider contributor,1.0,2024-02,4.079453776885186,2.764302188474705,5.96454192140576
+core_loc,kLOC per insider contributor / month,sub_kloc,submitted kLOC / insider contributor,2.0,2024-03,6.743462829737528,3.593491016328376,10.301305185914176
+core_loc,kLOC per insider contributor / month,sub_kloc,submitted kLOC / insider contributor,3.0,2025-10,8.241297992293376,4.52774344173062,14.676924641150421
+core_loc,kLOC per insider contributor / month,sub_kloc,submitted kLOC / insider contributor,4.0,2025-11,6.840290417756423,3.9622499553984407,12.086976525180525
+core_loc,kLOC per insider contributor / month,sub_kloc,submitted kLOC / insider contributor,5.0,2025-12,5.718806452942329,4.302657890304574,7.396044613151996
+core_loc,kLOC per insider contributor / month,sub_kloc,submitted kLOC / insider contributor,6.0,2026-01,6.823534129779357,5.08099652409885,9.14858743376215
+core_loc,kLOC per insider contributor / month,sub_kloc,submitted kLOC / insider contributor,7.0,2026-02,8.26374557773197,5.695478134807295,11.831468582541667
+core_loc,kLOC per insider contributor / month,sub_kloc,submitted kLOC / insider contributor,8.0,2026-03,9.64626759316771,7.563486451939951,11.965578540840333
+core_loc,kLOC per insider contributor / month,sub_kloc,submitted kLOC / insider contributor,9.0,2026-04,12.01304878134548,8.617832597917934,16.49233402510899
+core_loc,kLOC per insider contributor / month,sub_kloc,submitted kLOC / insider contributor,10.0,2026-05,10.93471540190235,8.378652722287967,14.010600988873868
+core_loc,kLOC per insider contributor / month,sub_kloc,submitted kLOC / insider contributor,11.0,2026-06,11.372096775927579,8.546415929524837,14.533374453533145
+core_loc,kLOC per insider contributor / month,sub_kloc,submitted kLOC / insider contributor,12.0,2026-07,16.168476973849028,10.900106949303233,24.206807043485046
+core_loc,kLOC per insider contributor / month,sub_kloc,submitted kLOC / insider contributor,13.0,2026-08,17.710997325389787,10.951092688433803,28.279308923425347
+core_loc,kLOC per insider contributor / month,sub_kloc,submitted kLOC / insider contributor,14.0,2026-09,21.48936492000949,14.05134830311838,32.13721511606694
+core_loc,kLOC per insider contributor / month,kloc,merged kLOC / insider contributor (w8),0.0,2024-01,3.2983072489922938,1.8796565494561137,5.449754000816232
+core_loc,kLOC per insider contributor / month,kloc,merged kLOC / insider contributor (w8),1.0,2024-02,3.0758675809134357,1.8788185432525908,4.743434612098562
+core_loc,kLOC per insider contributor / month,kloc,merged kLOC / insider contributor (w8),2.0,2024-03,4.676500962747098,2.496426190774102,7.55739117126156
+core_loc,kLOC per insider contributor / month,kloc,merged kLOC / insider contributor (w8),3.0,2025-10,5.526918624429932,3.0260973355861855,10.178153341343837
+core_loc,kLOC per insider contributor / month,kloc,merged kLOC / insider contributor (w8),4.0,2025-11,5.423463091262779,2.7839337714292145,10.207309465840805
+core_loc,kLOC per insider contributor / month,kloc,merged kLOC / insider contributor (w8),5.0,2025-12,3.8562290814093814,2.932959118301732,4.966621404130344
+core_loc,kLOC per insider contributor / month,kloc,merged kLOC / insider contributor (w8),6.0,2026-01,4.701344112950547,3.45069000177445,6.627042772632022
+core_loc,kLOC per insider contributor / month,kloc,merged kLOC / insider contributor (w8),7.0,2026-02,5.157483981992925,3.602919771026464,7.206129779786823
+core_loc,kLOC per insider contributor / month,kloc,merged kLOC / insider contributor (w8),8.0,2026-03,6.388935114493197,4.893324025719607,8.205687194462586
+core_loc,kLOC per insider contributor / month,kloc,merged kLOC / insider contributor (w8),9.0,2026-04,8.10427337908751,5.407543298818649,12.131901925163099
+core_loc,kLOC per insider contributor / month,kloc,merged kLOC / insider contributor (w8),10.0,2026-05,7.732924890032473,5.703857589287111,10.149325228057512
+core_loc,kLOC per insider contributor / month,kloc,merged kLOC / insider contributor (w8),11.0,2026-06,8.182681757045493,6.08004602449199,10.751693547265868
+core_loc,kLOC per insider contributor / month,kloc,merged kLOC / insider contributor (w8),12.0,2026-07,11.889896415760555,7.1970918357415785,19.4309970542798
+core_loc,kLOC per insider contributor / month,kloc,merged kLOC / insider contributor (w8),13.0,2026-08,12.862752841742683,7.287173742557439,21.187907571767465
+core_loc,kLOC per insider contributor / month,kloc,merged kLOC / insider contributor (w8),14.0,2026-09,16.70155859690236,10.05910118097287,26.22471768734109

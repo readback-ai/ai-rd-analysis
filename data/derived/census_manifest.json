@@ -3,9 +3,11 @@
  "population": "56df7cb60bd1e690",
  "repos": 2135,
  "coverage": {
-  "repo_periods": 8540,
-  "covered": 8240,
-  "waived": 300,
-  "documented_inaccessible_repos": 75
+  "repo_periods": 10675,
+  "covered": 9990,
+  "waived": 685,
+  "documented_inaccessible_repos": 137,
+  "partial_loss_repo_periods": 15,
+  "partial_loss_prs": 504
  }
 }
